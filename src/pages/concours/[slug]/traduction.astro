@@ -108,16 +108,16 @@ const footerLogos = [
       <section id="bamanankan" lang="bm" class="bg-white rounded-3xl border border-amber-200 shadow-sm mb-8 scroll-mt-20">
         <div class="p-6 sm:p-8">
           <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-black uppercase tracking-wider bg-amber-100 text-amber-800 border border-amber-200/60 mb-4">Bamanankan</div>
-          <h1 class="text-2xl sm:text-3xl font-black text-stone-900 font-title leading-tight mb-1">Mali Job ká ɲɔ́gɔndanba — Pórozɛ kúraw</h1>
-          <p class="text-base font-bold text-orange-600 mb-3">Wáa 20 (100 000 FCFA) × 3 + Pórozɛ 10 mínnu bɛ́ jìra kɛ́nɛ kàn</p>
+          <h1 class="text-2xl sm:text-3xl font-black text-stone-900 font-title leading-tight mb-1">Mali Job ká jàtèdɔ̀sìgi kúraw ɲɔ́gɔndanba</h1>
+          <p class="text-base font-bold text-orange-600 mb-3">Ládiyalifɛn sàba : dɔ́rɔmɛ wáa mùgan (100&nbsp;000&nbsp;FCFA) + jàtèdɔ̀sìgi tán jìralen Mali Job ká kɛ̀yɔrɔ' kàn</p>
 
           <!-- BANDEAU DATE LIMITE -->
           <div class="mb-5 flex items-center justify-between gap-2 bg-amber-50 p-3 rounded-xl border border-amber-300 text-xs sm:text-sm font-bold text-stone-800">
             <span class="inline-flex items-center gap-1.5">
               <span>⏱️</span>
-              <span>Wáati dàn :</span>
+              <span>Wáati' dàn :</span>
             </span>
-            <span class="text-orange-700 font-black">{campaign.submission?.deadline === "30 Novembre 2026 à 23h59" ? "Nowanburukalo tìle 30 sàn 2026 — 23h59" : campaign.submission?.deadline === "Ouverture prochaine" ? "À bɛ́nà dá wúli sɔ́ɔni" : (campaign.submission?.deadline || "Nowanburukalo tìle 30 sàn 2026 — 23h59")}</span>
+            <span class="text-orange-700 font-black">{campaign.submission?.deadline === "30 Novembre 2026 à 23h59" ? "Nòwanburu tìle 30 sàn 2026, lɛ́ri 23 ni míniti 59" : campaign.submission?.deadline === "Ouverture prochaine" ? "À bɛ́nà dáyɛ̀lɛ sɔ́ɔni" : (campaign.submission?.deadline || "Nòwanburu tìle 30 sàn 2026, lɛ́ri 23 ni míniti 59")}</span>
           </div>
 
           <div class="space-y-4">
@@ -126,8 +126,8 @@ const footerLogos = [
               <div class="min-w-0">
                 <h2 class="text-sm sm:text-base font-black text-stone-900 mb-1.5">Áw bɛ́ sé kà mîn sɔ̀rɔ</h2>
                 <ul class="text-xs sm:text-sm text-stone-700 space-y-1 list-disc pl-4">
-                  <li><strong>Mɔ̀gɔ 3 fɔ́lɔ mínnu bɛ́ sé sɔ̀rɔ :</strong> <strong class="whitespace-nowrap">wáa 20 (100&nbsp;000&nbsp;FCFA)</strong> bɛ́ dí ù kélen-kélen bɛ́ɛ mà wálasa k'ù dɛ̀mɛ kà pórozɛ dámìnɛ wàlímà k'à ɲɛ́taa téliya</li>
-                  <li><strong>Pórozɛ 10</strong> bɛ́nà jìra Mali Job ká siti ɲɛ́ kɛ́rɛnkɛrɛnnen kàn, wálasa jɛ̀ɲɔgɔnw ni wáridonnaw k'ù yé</li>
+                  <li><strong>Mɔ̀gɔ sàba fɔ́lɔ mínnu bɛ́ súgandi,</strong> òlû kélen-kélen bɛ́ɛ bɛ́ <strong class="whitespace-nowrap">dɔ́rɔmɛ wáa mùgan (100&nbsp;000&nbsp;FCFA)</strong> sɔ̀rɔ. Nìn wári' bɛ́ áw dɛ̀mɛ kà áw ká jàtèdɔ̀sìgi' dámìnɛ wàlímà k'à fìsaya k'à láteliya.</li>
+                  <li><strong>Jàtèdɔ̀sìgi ɲùman tán</strong> bɛ́ jìra Mali Job ká kɛ̀yɔrɔ' ɲɛ́ kɛ́rɛnkɛrɛnnen dɔ́ kàn, wálasa kàfoɲɔgɔnw àní mɔ̀gɔ mínnu bɛ́ wári dòn jàtèdɔ̀sìgiw lá, òlû k'ù yé.</li>
                 </ul>
               </div>
             </div>
@@ -137,10 +137,10 @@ const footerLogos = [
               <div class="min-w-0">
                 <h2 class="text-sm sm:text-base font-black text-stone-900 mb-1.5">Áw bɛ́ sé kà áw sèn dòn à lá cógo dì?</h2>
                 <ol class="text-xs sm:text-sm text-stone-700 space-y-1 list-decimal pl-4">
-                  <li>Áw ká dòn án ká WhatsApp wàlímà Telegram kúlu kɔ́nɔ (síraw bɛ́ dùguma)</li>
-                  <li>Áw ká wideyo dɔ́ tà ni áw ká tèlefɔni yé, <strong>à kànâ tɛ̀mɛ míniti 3 kàn</strong></li>
-                  <li>Áw ká áw ká pórozɛ jìra : áw bɛ́ gɛ̀lɛya mîn ɲɛ́nabɔ àní áw ká fɛ̀ɛrɛ</li>
-                  <li>Nimɔrɔ mîn bɛ́nà dí áw mà kúlu kɔ́nɔ, áw ká áw ká wideyo cí ò kàn</li>
+                  <li>Áw kà dòn án ká WhatsApp wàlímà Telegram jɛ̀kulu' kɔ́nɔ (síraw bɛ́ jùkɔ́rɔ).</li>
+                  <li>Áw kà áw ká tèlefɔni' tà kà jìyàjulu dɔ́ tà, <strong>à kànâ tɛ̀mɛ míniti sàba (3) kàn</strong>.</li>
+                  <li>Áw kà áw ká jàtèdɔ̀sìgi' ɲɛ́fɔ jìyàjulu' kɔ́nɔ : áw bɛ́ gɛ̀lɛya mîn ɲɛ́nabɔ àní áw ká fɛ̀ɛrɛ'.</li>
+                  <li>Án bɛ́nà nimɔrɔ dɔ́ dí áw mà jɛ̀kulu' kɔ́nɔ. Áw kà áw ká jìyàjulu' cí ò nimɔrɔ' mà.</li>
                 </ol>
               </div>
             </div>
@@ -148,13 +148,13 @@ const footerLogos = [
             <div class="bg-gradient-to-br from-emerald-50/90 via-white to-emerald-50/50 p-4 sm:p-5 rounded-2xl border-2 border-emerald-300 flex items-center gap-4 shadow-xs">
               <PremiumIcon name="success" size={56} variant="emerald" class="shrink-0" />
               <div class="min-w-0">
-                <h2 class="text-sm sm:text-base font-black text-stone-900 mb-1">Sàra t'à lá</h2>
-                <p class="text-xs sm:text-sm text-stone-700 m-0">Áw tɛ́ wári sí sàra kà áw sèn dòn à lá. À dáyɛ̀lɛlen bɛ́ Mali fúnankɛ pórozɛtigiw bɛ́ɛ yé.</p>
+                <h2 class="text-sm sm:text-base font-black text-stone-900 mb-1">Sàra tɛ́ à lá</h2>
+                <p class="text-xs sm:text-sm text-stone-700 m-0">Áw tɛ́ wári sí sàra kà áw sèn dòn à lá. À dáyɛ̀lɛlen bɛ́ Màli jàmana' fúnakɛ bɛ́ɛ mà jàtèdɔ̀sìgi bɛ́ mínnu bólo.</p>
               </div>
             </div>
 
             <div class="bg-white p-4 rounded-xl border-2 border-amber-300/80">
-              <h2 class="text-sm font-black text-stone-900 mb-3">💬 Áw ká dòn kúluw kɔ́nɔ</h2>
+              <h2 class="text-sm font-black text-stone-900 mb-3">💬 Áw kà dòn jɛ̀kuluw kɔ́nɔ</h2>
               <div class="flex flex-col sm:flex-row gap-3">
                 <a href={translatedWhatsappGroupUrl} target="_blank" rel="noopener noreferrer" class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 px-4 rounded-xl text-center text-xs no-underline transition-colors">Dòn WhatsApp kɔ́nɔ</a>
                 <a href={campaign.community.telegramGroupUrl || "https://t.me/malijob_innovation"} target="_blank" rel="noopener noreferrer" class="flex-1 bg-sky-600 hover:bg-sky-700 text-white font-bold py-2.5 px-4 rounded-xl text-center text-xs no-underline transition-colors">Dòn Telegram kɔ́nɔ</a>
@@ -168,26 +168,26 @@ const footerLogos = [
       <section id="nko" dir="rtl" lang="nqo" class="bg-white rounded-3xl border border-amber-200 shadow-sm mb-8 scroll-mt-20">
         <div class="p-6 sm:p-8">
           <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-black uppercase tracking-wider bg-amber-100 text-amber-800 border border-amber-200/60 mb-4">ߒߞߏ</div>
-          <h1 class="text-2xl sm:text-3xl font-black text-stone-900 font-title leading-tight mb-1">ߡߊ߬ߟߌ ߖߐߔ (ߡߊ߬ߟߌ ߓߊ߯ߙߊ߫ ߞߏ) ߞߎ߲߬ߦߌ߬ߙߊ߬ߟߌ ߢߐ߲߯ߘߊ߲ߓߊ</h1>
-          <p class="text-base font-bold text-orange-600 mb-3">ߛߋߝߊ ߥߊ߯ ߂߀ <bdi dir="ltr">(100&nbsp;000&nbsp;FCFA)</bdi> × ߃ + ߖߊ߬ߕߋ߬ߛߌ߰ ߁߀ ߡߍ߲ ߠߎ߬ ߡߊߦߋߙߋ߲ߣߍ߲</p>
+          <h1 class="text-2xl sm:text-3xl font-black text-stone-900 font-title leading-tight mb-1">ߡߊߟߌ ߖߏߓ ߞߊ߫ ߖߊ߬ߕߋ߬ߘߐ߬ߛߌ߬ߜߌ ߞߎߙߊߥߎ߬ ߢߐߜߐ߲ߘߊ߲ߓߊ</h1>
+          <p class="text-base font-bold text-orange-600 mb-3">ߟߊߘߌߦߊߟߌߝߍ߲ ߛߓߊ߬ : ߘߐ߬ߙߐ߬ߡߍ ߥߊ߯ ߡߎ߬ߜߊ߲ (⁦100&nbsp;000&nbsp;FCFA⁩) + ߖߊ߬ߕߋ߬ߘߐ߬ߛߌ߬ߜߌ ߕߊ߲߫ ߖߌ߬ߙߊߟߋ߲ ߡߊߟߌ ߖߏߓ ߞߊ߫ ߞߍ߬ߦߐߙߐ ߞߊ߲߬</p>
 
           <!-- BANDEAU DATE LIMITE -->
           <div class="mb-5 flex items-center justify-between gap-2 bg-amber-50 p-3 rounded-xl border border-amber-300 text-xs sm:text-sm font-bold text-stone-800">
             <span class="inline-flex items-center gap-1.5">
               <span>⏱️</span>
-              <span>ߕߎ߬ߡߊ ߘߊ߲߭ :</span>
+              <span>ߥߊ߯ߕߌ ߘߊ߲߬ :</span>
             </span>
-            <span class="text-orange-700 font-black">ߣߍߣߍߓߊ ߕߟߋ߬ ߃߀/߂߀߂߆ / ߂߃ߙߋ߲ ߡ ߅߉</span>
+            <span class="text-orange-700 font-black">{campaign.submission?.deadline === "Ouverture prochaine" ? "ߊ߬ ߓߍߣߊ߬ ߘߊߦߟߍ߬ ߛߐ߯ߣߌ" : "ߣߏ߬ߥߊ߲ߓߎߙߎ ߕߟߋ߬ ߃߀ ߛߊ߲߬ ߂߀߂߆߸ ߟߍߙߌ ߂߃ ߣߌ ߡߣߌߕߌ ߅߉"}</span>
           </div>
 
           <div class="space-y-4">
             <div class="bg-gradient-to-br from-amber-50/90 via-white to-amber-50/50 p-4 sm:p-5 rounded-2xl border-2 border-amber-300 flex items-center gap-4 shadow-xs">
               <PremiumIcon name="money" size={56} variant="gold" class="shrink-0" />
               <div class="min-w-0">
-                <h2 class="text-sm sm:text-base font-black text-stone-900 mb-1.5">ߊߟߎ߫ ߓߍߛߋ߫ ߞߊ߬ ߡߍ߲ ߛߐ߬ߘߐ߲߬</h2>
+                <h2 class="text-sm sm:text-base font-black text-stone-900 mb-1.5">ߊߥߎ߫ ߓߍ߫ ߛߋ߫ ߞߊ߬ ߡߌ߲ ߛߐ߬ߙߐ߲߬</h2>
                 <ul class="text-xs sm:text-sm text-stone-700 space-y-1 list-disc ps-4">
-                  <li><strong>ߡߐ߰ ߃ ߝߟߐ߫ ߡߍ߲ ߠߎ߫ ߡߊߣߊ߬ ߛߎߘߊ߲߫ :</strong> ߛߋߝߊ ߥߊ߯ ߂߀ <bdi dir="ltr">(100&nbsp;000&nbsp;FCFA)</bdi> ߓߍߣߊ߬ ߘߴߊ߬ߟߎ߫ ߞߋߟߋ߲߫-ߞߋߟߋ߲߫ ߡߊ߬ ߛߊ߫ ߞߵߊ߬ߟߎ߬ ߟߊ߫ ߖߊ߬ߕߋ߬ߛߌ߰ ߟߎ߬ ߓߐߢߟߊ߫</li>
-                  <li><strong>ߖߊ߬ߕߋ߬ߛߌ߰ ߁߀</strong> ߓߍߣߊ߬ ߟߊߖߍ߲ߛߍ߲߫ ߡߊ߬ߟߌ ߖߐߔ ߞߐߜߍ߫ ߓߟߏߡߊߞߊ߬ߣߍ߲ ߞߊ߲߬ ߛߊ߫ ߒ߬ ߞߏߢߐ߲߮ ߠߎ߬ ߣߌ߫ ߖߐ߰ߣߍ߲߬ߦߊ߬ߟߊ ߟߎ߬ ߦߴߊ߬ ߡߊߝߟߍ߫</li>
+                  <li><strong>ߡߜߐ߬ ߛߓߊ߬ ߝߟߐ ߡߌ߲ߠߎ߬ ߓߍ߫ ߛߎߜߊ߲ߘߌ߸</strong> ߏ߬ߟߎ߬ ߞߋߟߋ߲-ߞߋߟߋ߲ ߓߍ߯ ߓߍ߫ <strong class="whitespace-nowrap">ߘߐ߬ߙߐ߬ߡߍ ߥߊ߯ ߡߎ߬ߜߊ߲ (⁦100&nbsp;000&nbsp;FCFA⁩)</strong> ߛߐ߬ߙߐ߲߬. ߣߌ߲߬ ߥߊߙߌ ߓߍ߫ ߊߥߎ߫ ߘߍ߬ߡߍ ߞߊ߬ ߊߥߎ߫ ߞߊ߫ ߖߊ߬ߕߋ߬ߘߐ߬ߛߌ߬ߜߌ ߘߊߡߌ߬ߣߍ ߥߊ߬ߟߌ߬ߡߊ ߞߵߊ߬ ߝߌ߬ߛߊߦߊ ߞߵߊ߬ ߟߊߕߋߟߌߦߊ.</li>
+                  <li><strong>ߖߊ߬ߕߋ߬ߘߐ߬ߛߌ߬ߜߌ ߢߎ߬ߡߊ߲ ߕߊ߲߫</strong> ߓߍ߫ ߖߌ߬ߙߊ ߡߊߟߌ ߖߏߓ ߞߊ߫ ߞߍ߬ߦߐߙߐ ߢߍ߫ ߞߍߙߍ߲ߞߍߙߍ߲ߣߋ߲ ߘߐ߫ ߞߊ߲߬߸ ߥߊ߬ߟߊ߬ߛߊ ߞߊ߬ߝߏߢߐߜߐ߲ߥߎ߬ ߊ߬ ߣߌ߫ ߡߜߐ߬ ߡߌ߲ߠߎ߬ ߓߍ߫ ߥߊߙߌ ߘߏ߲߬ ߖߊ߬ߕߋ߬ߘߐ߬ߛߌ߬ߜߌߥߎ߬ ߟߊ߫߸ ߏ߬ߟߎ߬ ߞߵߎ߬ߥߎ߬ ߦߋ߫.</li>
                 </ul>
               </div>
             </div>
@@ -195,12 +195,12 @@ const footerLogos = [
             <div class="bg-gradient-to-br from-stone-50 via-white to-stone-50/60 p-4 sm:p-5 rounded-2xl border-2 border-stone-200 flex items-center gap-4 shadow-xs">
               <PremiumIcon name="video" size={56} variant="river" class="shrink-0" />
               <div class="min-w-0">
-                <h2 class="text-sm sm:text-base font-black text-stone-900 mb-1.5">ߌ ߓߍߛߋ߫ ߞߊ߬ ߕߍ߬ߘߍ߫ ߊ߬ ߘߐ߫ ߘߌ߬ ؟</h2>
+                <h2 class="text-sm sm:text-base font-black text-stone-900 mb-1.5">ߊߥߎ߫ ߓߍ߫ ߛߋ߫ ߞߊ߬ ߊߥߎ߫ ߛߋ߲߬ ߘߏ߲߬ ߊ߬ ߟߊ߫ ߗߜߏ ߘߌ߬؟</h2>
                 <ol class="text-xs sm:text-sm text-stone-700 space-y-1 list-decimal ps-4">
-                  <li>ߌ ߓߍ߫ ߘߎ߰ߡߊ߬ ߛߘߌ߬ߜߋ߲ ߢߌ߲߬ ߛߐ߲߬ߞߌ߲߫ ߛߊ߫ ߞߊ߬ ߘߏ߲߬ ߒ߬ ߠߊ߫ ߥߛߊߔ ߞߙߎ ߘߐ߫ ߥߟߊ߫ ߕߟߋߞߙߊߡ ߞߙߎ ߘߐ߫</li>
-                  <li>ߌ ߖߍ߬ߘߍ߫ ߖߌ߰ߦߊ߬ߖߟߎ߬ߦߊ߬ ߌ ߟߊ߫ ߜߋߟߋ߲ߜߋߟߋ߲ ߠߊ߫ ߞߵߌ ߟߊ߫ ߖߊ߬ߕߋ߬ߛߌ߮ ߢߊߝߐ߫ ߞߵߏ߬ ߗߌ߫ ߊ߲ ߡߊ߬ ߒߞߵߊ߬ ߞߊߣߊ߬ ߕߊ߬ߡߌ߲߫ ߡߌ߬ߛߍ߲߫ ߃ ߞߊ߲߬</li>
-                  <li>ߊߟߎ߫ ߦߴߊߟߎ߫ ߟߊ߫ ߖߊ߬ߕߋ߬ߛߌ߰ ߟߎ߬ ߡߊߦߌ߬ߘߊ߬ : ߊߟߎ߫ ߓߍ߫ ߝߙߋߞߋ߫ ߡߍ߲ ߠߎ߫ ߘߊ߲ߘߊ߫ ߊ߬ ߣߴߊߟߎ߫ ߟߊ߫ ߝߍ߰ߙߍ ߟߎ߬</li>
-                  <li>ߊ߲ ߞߊ߬ ߝߙߍߕߍ ߡߍ߲ ߓߌ߬ߟߊ߬ ߞߙߎ ߞߊ߲߬ ߌ ߟߊ߫ ߖߌ߰ߦߊ߬ߖߟߎ߬ߦߊ ߗߌ߫ ߏ߬ ߞߊ߲߬</li>
+                  <li>ߊߥߎ߫ ߞߊ߬ ߘߏ߲߬ ߊ߲ ߞߊ߫ ⁦WhatsApp⁩ ߥߊ߬ߟߌ߬ߡߊ ߕߋߟߋߜߑߙߊߡ ߖߍ߬ߞߎߟߎ ߞߣߐ߫ (ߛߌߙߊߥߎ߬ ߓߍ߫ ߖߎ߬ߞߐ߫ߙߐ).</li>
+                  <li>ߊߥߎ߫ ߞߊ߬ ߊߥߎ߫ ߞߊ߫ ߕߟߋ߬ߝߐߣߌ ߕߊ߬ ߞߊ߬ ߖߌ߬ߦߊ߬ߖߟߎ ߘߐ߫ ߕߊ߬߸ <strong>ߊ߬ ߞߊߣߊ߬ ߕߍ߬ߡߍ ߡߣߌߕߌ ߛߓߊ߬ (߃) ߞߊ߲߬</strong>.</li>
+                  <li>ߊߥߎ߫ ߞߊ߬ ߊߥߎ߫ ߞߊ߫ ߖߊ߬ߕߋ߬ߘߐ߬ߛߌ߬ߜߌ ߢߍߝߐ ߖߌ߬ߦߊ߬ߖߟߎ ߞߣߐ߫ : ߊߥߎ߫ ߓߍ߫ ߜߟߍ߬ߦߊ ߡߌ߲ ߢߍߣߊߓߐ ߊ߬ ߣߌ߫ ߊߥߎ߫ ߞߊ߫ ߝߍ߰ߙߍ.</li>
+                  <li>ߊ߲ ߓߍߣߊ߬ ߣߌߡߐߙߐ ߘߐ߫ ߘߌ߫ ߊߥߎ߫ ߡߊ߬ ߖߍ߬ߞߎߟߎ ߞߣߐ߫. ߊߥߎ߫ ߞߊ߬ ߊߥߎ߫ ߞߊ߫ ߖߌ߬ߦߊ߬ߖߟߎ ߗߌ ߏ߬ ߣߌߡߐߙߐ ߡߊ߬.</li>
                 </ol>
               </div>
             </div>
@@ -208,16 +208,16 @@ const footerLogos = [
             <div class="bg-gradient-to-br from-emerald-50/90 via-white to-emerald-50/50 p-4 sm:p-5 rounded-2xl border-2 border-emerald-300 flex items-center gap-4 shadow-xs">
               <PremiumIcon name="success" size={56} variant="emerald" class="shrink-0" />
               <div class="min-w-0">
-                <h2 class="text-sm sm:text-base font-black text-stone-900 mb-1">ߝߌߛߙߌ ߟߋ߬</h2>
-                <p class="text-xs sm:text-sm text-stone-700 m-0">ߛߊ߫ ߞߊ߬ ߕߍ߬ߘߍ߫ ߊ߬ ߘߐ߫ ߖߐ߰ߣߍ߲߬ ߝߏߛߌ߫ ߕߍ߫ ߛߙߊ߬. ߊ߬ ߘߊߦߟߍ߬ߣߍ߲߫ ߡߊ߬ߟߌ ߝߎߣߎ߲ߞߋ ߖߊ߬ߕߋ߬ߛߌ߮ ߡߊߟߐ߲ߓߊ߮ ߓߍ߯ ߦߋ߫.</p>
+                <h2 class="text-sm sm:text-base font-black text-stone-900 mb-1">ߛߊ߬ߙߊ ߕߍ߫ ߊ߬ ߟߊ߫</h2>
+                <p class="text-xs sm:text-sm text-stone-700 m-0">ߊߥߎ߫ ߕߍ߫ ߥߊߙߌ ߛߌ ߛߊ߬ߙߊ ߞߊ߬ ߊߥߎ߫ ߛߋ߲߬ ߘߏ߲߬ ߊ߬ ߟߊ߫. ߊ߬ ߘߊߦߍ߬ߟߍߟߋ߲ ߓߍ߫ ߡߊ߬ߟߌ ߖߡߊ߬ߣߊ ߝߎߣߊߞߍ ߓߍ߯ ߡߊ߬ ߖߊ߬ߕߋ߬ߘߐ߬ߛߌ߬ߜߌ ߓߍ߫ ߡߌ߲ߠߎ߬ ߓߟߏ߫.</p>
               </div>
             </div>
 
             <div class="bg-white p-4 rounded-xl border-2 border-amber-300/80">
-              <h2 class="text-sm font-black text-stone-900 mb-3">💬 ߊߟߎ߫ ߦߋ߫ ߦߟߍ߬ ߞߙߎ ߟߎ߫ ߞߊ߲߬</h2>
+              <h2 class="text-sm font-black text-stone-900 mb-3">💬 ߊߥߎ߫ ߞߊ߬ ߘߏ߲߬ ߖߍ߬ߞߎߟߎߥߎ߬ ߞߣߐ߫</h2>
               <div class="flex flex-col sm:flex-row gap-3">
-                <a href={translatedWhatsappGroupUrl} target="_blank" rel="noopener noreferrer" class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 px-4 rounded-xl text-center text-xs no-underline transition-colors">WhatsApp</a>
-                <a href={campaign.community.telegramGroupUrl || "https://t.me/malijob_innovation"} target="_blank" rel="noopener noreferrer" class="flex-1 bg-sky-600 hover:bg-sky-700 text-white font-bold py-2.5 px-4 rounded-xl text-center text-xs no-underline transition-colors">Telegram</a>
+                <a href={translatedWhatsappGroupUrl} target="_blank" rel="noopener noreferrer" class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 px-4 rounded-xl text-center text-xs no-underline transition-colors">ߘߏ߲߬ ⁦WhatsApp⁩ ߞߣߐ߫</a>
+                <a href={campaign.community.telegramGroupUrl || "https://t.me/malijob_innovation"} target="_blank" rel="noopener noreferrer" class="flex-1 bg-sky-600 hover:bg-sky-700 text-white font-bold py-2.5 px-4 rounded-xl text-center text-xs no-underline transition-colors">ߘߏ߲߬ ߕߋߟߋߜߑߙߊߡ ߞߣߐ߫</a>
               </div>
             </div>
           </div>
