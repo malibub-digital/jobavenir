@@ -17,3 +17,12 @@ featured: false
     <span>&rarr;</span>
   </a>
 </p>
+
+<hr class="my-8 border-stone-200" />
+
+<div class="my-5 p-4 rounded-2xl bg-amber-50 border border-amber-300 text-amber-950 flex items-start gap-3">
+  <span class="text-2xl shrink-0">🔔</span>
+  <div class="text-sm">
+    <strong>Et très bientôt sur Mali Job :</strong> restez connectés ! La plateforme va prochainement diffuser des <strong>opportunités fiables et vérifiées</strong> : offres d'emploi, stages, formations, idées de business et pistes de financement.
+  </div>
+</div>
