@@ -3,7 +3,7 @@ title: "Dernière ligne droite : envoyez votre vidéo avant le 30 novembre !"
 date: "Novembre 2026"
 category: "Concours"
 author: "Rédaction Mali Job"
-excerpt: "Date limite 30 novembre 2026 à 23h59. ➡️ Envoyez votre vidéo maintenant"
+excerpt: "Concours d'Innovation Mali Job : date limite le 30 novembre 2026 à 23h59 ! Filmez votre projet (3 min max) et tentez de gagner 100 000 FCFA (3 prix à gagner)."
 image: "/images/og-concours-deadline.jpg"
 cardVariant: "accent"
 featured: false
