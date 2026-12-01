@@ -18,7 +18,27 @@ if (isPrelaunch && !isAdmin) {
   return Astro.redirect('/');
 }
 
-const allJobs = await getUnifiedJobs({ includeInactive: true });
+const rawJobs = await getUnifiedJobs({ includeInactive: true });
+
+// Priorisation : Emplois & Stages d'abord, puis Projets & Formations, puis Annonces, puis Idées business en dernier
+const getTypePriority = (job: any): number => {
+  const t = (job.data?.opportunityType || '').toUpperCase();
+  if (job.isIdea || t === 'IDEA') return 4;
+  if (t === 'JOB' || t === 'STAGE' || t === 'INTERNSHIP') return 1;
+  if (t === 'PROJECT_CALL' || t === 'TRAINING') return 2;
+  return 3;
+};
+
+const allJobs = [...rawJobs].sort((a, b) => {
+  const pDiff = getTypePriority(a) - getTypePriority(b);
+  if (pDiff !== 0) return pDiff;
+  if (Boolean(b.data?.featured) !== Boolean(a.data?.featured)) {
+    return b.data?.featured ? 1 : -1;
+  }
+  const dateA = String(a.data?.publishedDate || '');
+  const dateB = String(b.data?.publishedDate || '');
+  return dateB.localeCompare(dateA);
+});
 
 // Résolution asynchrone préalable des logos pour chaque opportunité
 const jobsWithLogos = await Promise.all(
@@ -61,7 +81,14 @@ const availableSectors = [
   'Artisanat & Métiers'
 ];
 
-const sortedJobs = jobsWithLogos.sort((a, b) => new Date(b.data.publishedDate).getTime() - new Date(a.data.publishedDate).getTime());
+const sortedJobs = [...jobsWithLogos].sort((a, b) => {
+  const pDiff = getTypePriority(a) - getTypePriority(b);
+  if (pDiff !== 0) return pDiff;
+  if (Boolean(b.data?.featured) !== Boolean(a.data?.featured)) {
+    return b.data?.featured ? 1 : -1;
+  }
+  return new Date(b.data.publishedDate).getTime() - new Date(a.data.publishedDate).getTime();
+});
 const initialActiveJobsCount = sortedJobs.filter(j => j.data.isActive !== false).length;
 const siteUrl = Astro.site?.origin || siteConfig.siteUrl || "https://job.malihub.digital";
 const canonicalUrl = new URL(Astro.url.pathname, siteUrl).toString();
@@ -532,6 +559,16 @@ const pageDescription = "Explorez les offres d'emploi, stages professionnels, fo
         </div>
       )}
 
+      <!-- PAGINATION -->
+      <nav
+        id="pagination-controls"
+        aria-label="Pagination des opportunités"
+        class="hidden mt-8 flex flex-col sm:flex-row items-center justify-between gap-4 bg-white border border-stone-200 rounded-2xl px-4 py-3 shadow-xs"
+      >
+        <p id="pagination-info" class="text-xs font-medium text-stone-600 m-0"></p>
+        <div id="pagination-buttons" class="flex flex-wrap items-center justify-center gap-1.5"></div>
+      </nav>
+
     </div>
   </main>
 
@@ -569,7 +606,14 @@ const pageDescription = "Explorez les offres d'emploi, stages professionnels, fo
         updateAdminVisibility();
       });
 
-      updateAdminVisibility();
+      const normalizeText = (str: string) =>
+        (str || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+
+      const ITEMS_PER_PAGE = 12;
+      const jobsGrid = document.getElementById('jobs-grid');
+      const paginationControls = document.getElementById('pagination-controls');
+      const paginationInfo = document.getElementById('pagination-info');
+      const paginationButtons = document.getElementById('pagination-buttons');
 
       const searchInput = document.getElementById('search-input') as HTMLInputElement | null;
       const clearSearchBtn = document.getElementById('clear-search-btn');
@@ -592,13 +636,24 @@ const pageDescription = "Explorez les offres d'emploi, stages professionnels, fo
       let currentContract = urlParams.get('contrat') || 'tous';
       let currentSector = urlParams.get('secteur') || 'tous';
       let currentLocation = urlParams.get('region') || 'tous';
+      let currentPage = Math.max(1, parseInt(urlParams.get('page') || '1', 10) || 1);
 
       if (searchInput && currentQuery) {
         searchInput.value = currentQuery;
         if (clearSearchBtn) clearSearchBtn.classList.remove('hidden');
       }
       if (contractSelect && currentContract) contractSelect.value = currentContract;
-      if (sectorSelect && currentSector) sectorSelect.value = currentSector;
+      if (sectorSelect && currentSector && currentSector !== 'tous') {
+        const normTarget = normalizeText(currentSector);
+        const matchedOption = Array.from(sectorSelect.options).find(opt => {
+          const normOpt = normalizeText(opt.value);
+          return normOpt === normTarget || normOpt.startsWith(normTarget) || normOpt.includes(normTarget);
+        });
+        if (matchedOption) {
+          currentSector = matchedOption.value;
+          sectorSelect.value = matchedOption.value;
+        }
+      }
       if (locationSelect && currentLocation) locationSelect.value = currentLocation;
 
       // Met à jour dynamiquement le label et la visibilité du filtre "Contrat" selon le type d'opportunité
@@ -635,6 +690,9 @@ const pageDescription = "Explorez les offres d'emploi, stages professionnels, fo
         if (currentLocation && currentLocation !== 'tous') url.searchParams.set('region', currentLocation);
         else url.searchParams.delete('region');
 
+        if (currentPage > 1) url.searchParams.set('page', String(currentPage));
+        else url.searchParams.delete('page');
+
         window.history.replaceState({}, '', url);
 
         // Bouton reset visible si au moins un filtre actif
@@ -645,14 +703,72 @@ const pageDescription = "Explorez les offres d'emploi, stages professionnels, fo
         }
       }
 
-      function applyFilters() {
+      function renderPagination(totalItems: number, totalPages: number) {
+        if (!paginationControls || !paginationInfo || !paginationButtons) return;
+        if (totalItems <= ITEMS_PER_PAGE) {
+          paginationControls.classList.add('hidden');
+          return;
+        }
+        paginationControls.classList.remove('hidden');
+        const start = (currentPage - 1) * ITEMS_PER_PAGE + 1;
+        const end = Math.min(currentPage * ITEMS_PER_PAGE, totalItems);
+        paginationInfo.textContent = `Affichage de ${start} à ${end} sur ${totalItems} opportunités (page ${currentPage}/${totalPages})`;
+
+        paginationButtons.innerHTML = '';
+
+        const addBtn = (label: string, page: number, disabled = false, active = false) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.textContent = label;
+          btn.disabled = disabled;
+          btn.className = active
+            ? 'px-3 py-1.5 rounded-lg text-xs font-bold bg-[var(--ml-color-mandingue-orange)] text-white border border-[var(--ml-color-mandingue-orange)] shadow-xs cursor-default'
+            : disabled
+            ? 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-stone-50 text-stone-300 border border-stone-200 cursor-not-allowed'
+            : 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-stone-700 border border-stone-200 hover:bg-orange-50 hover:text-orange-700 hover:border-orange-200 transition-colors cursor-pointer';
+          if (!disabled && !active) {
+            btn.addEventListener('click', () => {
+              currentPage = page;
+              applyFilters();
+              jobsGrid?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            });
+          }
+          paginationButtons.appendChild(btn);
+        };
+
+        addBtn('← Précédent', currentPage - 1, currentPage <= 1);
+
+        const pages: Array<number | string> = [];
+        for (let p = 1; p <= totalPages; p++) {
+          if (p === 1 || p === totalPages || (p >= currentPage - 1 && p <= currentPage + 1)) {
+            pages.push(p);
+          } else if (pages[pages.length - 1] !== '...') {
+            pages.push('...');
+          }
+        }
+        pages.forEach(p => {
+          if (p === '...') {
+            const span = document.createElement('span');
+            span.textContent = '…';
+            span.className = 'px-1.5 text-xs text-stone-400';
+            paginationButtons.appendChild(span);
+          } else {
+            addBtn(String(p), p as number, false, p === currentPage);
+          }
+        });
+
+        addBtn('Suivant →', currentPage + 1, currentPage >= totalPages);
+      }
+
+      function applyFilters(resetPage = false) {
+        if (resetPage) currentPage = 1;
         updateContractFilterVisibility();
-        let visibleCount = 0;
-        const normalizedFilter = currentFilter.toLowerCase();
-        const normalizedQuery = currentQuery.trim().toLowerCase();
-        const normalizedContract = currentContract.toLowerCase();
-        const normalizedSector = currentSector.toLowerCase();
-        const normalizedLocation = currentLocation.toLowerCase();
+        const matchedCards: HTMLElement[] = [];
+        const normalizedFilter = normalizeText(currentFilter);
+        const normalizedQuery = normalizeText(currentQuery.trim());
+        const normalizedContract = normalizeText(currentContract);
+        const normalizedSector = normalizeText(currentSector);
+        const normalizedLocation = normalizeText(currentLocation);
 
         jobCards.forEach(card => {
           const isActive = card.getAttribute('data-is-active') !== 'false';
@@ -677,19 +793,19 @@ const pageDescription = "Explorez les offres d'emploi, stages professionnels, fo
             }
           }
 
-          const cardCategory = (card.getAttribute('data-category') || card.getAttribute('data-type') || '').toLowerCase();
-          const cardContract = (card.getAttribute('data-contract') || '').toLowerCase();
-          const cardLocation = (card.getAttribute('data-location') || '').toLowerCase();
+          const cardCategory = normalizeText(card.getAttribute('data-category') || card.getAttribute('data-type') || '');
+          const cardContract = normalizeText(card.getAttribute('data-contract') || '');
+          const cardLocation = normalizeText(card.getAttribute('data-location') || '');
           const isOnline = card.getAttribute('data-online') === 'true';
-          const cardSector = (card.getAttribute('data-sector') || '').toLowerCase();
-          const cardText = (card.getAttribute('data-text') || '').toLowerCase();
+          const cardSector = normalizeText(card.getAttribute('data-sector') || '');
+          const cardText = normalizeText(card.getAttribute('data-text') || '');
 
           // 1. Filtrage par typologie
           const matchType = (normalizedFilter === 'tous') || (cardCategory === normalizedFilter);
 
           // 2. Filtrage par contrat (uniquement pour emploi, stage, ou tous)
           let matchContract = true;
-          if (normalizedContract !== 'tous' && normalizedFilter !== 'projet' && normalizedFilter !== 'formation' && normalizedFilter !== 'annonce') {
+          if (normalizedContract !== 'tous' && normalizedFilter !== 'projet' && normalizedFilter !== 'formation' && normalizedFilter !== 'annonce' && normalizedFilter !== 'idee') {
             matchContract = cardContract.includes(normalizedContract);
           }
 
@@ -700,7 +816,7 @@ const pageDescription = "Explorez les offres d'emploi, stages professionnels, fo
             matchSector = cardSector.includes(keyTerm) || cardText.includes(keyTerm);
           }
 
-          // 4. Filtrage par localisation
+          // 4. Filtrage par localisation (insensible aux accents)
           let matchLocation = true;
           if (normalizedLocation !== 'tous') {
             if (normalizedLocation === 'distanciel') {
@@ -712,16 +828,31 @@ const pageDescription = "Explorez les offres d'emploi, stages professionnels, fo
             }
           }
 
-          // 5. Recherche plein texte
+          // 5. Recherche plein texte (insensible aux accents)
           const matchQuery = !normalizedQuery || cardText.includes(normalizedQuery);
 
           if (matchType && matchContract && matchSector && matchLocation && matchQuery) {
-            card.classList.remove('hidden');
-            visibleCount++;
+            matchedCards.push(card);
           } else {
             card.classList.add('hidden');
           }
         });
+
+        const visibleCount = matchedCards.length;
+        const totalPages = Math.max(1, Math.ceil(visibleCount / ITEMS_PER_PAGE));
+        if (currentPage > totalPages) currentPage = totalPages;
+
+        const startIdx = (currentPage - 1) * ITEMS_PER_PAGE;
+        const endIdx = startIdx + ITEMS_PER_PAGE;
+        matchedCards.forEach((card, idx) => {
+          if (idx >= startIdx && idx < endIdx) {
+            card.classList.remove('hidden');
+          } else {
+            card.classList.add('hidden');
+          }
+        });
+
+        renderPagination(visibleCount, totalPages);
 
         if (noResults) {
           if (visibleCount === 0 && jobCards.length > 0) {
@@ -920,11 +1051,11 @@ const pageDescription = "Explorez les offres d'emploi, stages professionnels, fo
           currentFilter = filter;
 
           filterBtns.forEach(b => {
-            b.className = 'filter-btn px-3 py-1.5 rounded-xl text-xs font-bold transition-all border bg-white text-stone-700 border-stone-200 hover:bg-stone-50';
+            b.className = 'filter-btn px-3 py-1.5 rounded-xl text-xs font-bold transition-all border shrink-0 inline-flex items-center gap-1.5 bg-white text-stone-700 border-stone-200 hover:bg-stone-50';
           });
-          btn.className = 'filter-btn px-3 py-1.5 rounded-xl text-xs font-bold transition-all border bg-[var(--ml-color-mandingue-orange)] text-white border-[var(--ml-color-mandingue-orange)] shadow-sm';
+          btn.className = 'filter-btn px-3 py-1.5 rounded-xl text-xs font-bold transition-all border shrink-0 inline-flex items-center gap-1.5 bg-[var(--ml-color-mandingue-orange)] text-white border-[var(--ml-color-mandingue-orange)] shadow-sm';
 
-          applyFilters();
+          applyFilters(true);
         });
       });
 
@@ -937,7 +1068,7 @@ const pageDescription = "Explorez les offres d'emploi, stages professionnels, fo
             searchInput.value = skill;
             currentQuery = skill;
             if (clearSearchBtn) clearSearchBtn.classList.remove('hidden');
-            applyFilters();
+            applyFilters(true);
             searchInput.scrollIntoView({ behavior: 'smooth', block: 'center' });
           }
         });
@@ -950,7 +1081,7 @@ const pageDescription = "Explorez les offres d'emploi, stages professionnels, fo
             if (currentQuery.length > 0) clearSearchBtn.classList.remove('hidden');
             else clearSearchBtn.classList.add('hidden');
           }
-          applyFilters();
+          applyFilters(true);
         });
       }
 
@@ -959,28 +1090,28 @@ const pageDescription = "Explorez les offres d'emploi, stages professionnels, fo
           if (searchInput) searchInput.value = '';
           currentQuery = '';
           clearSearchBtn.classList.add('hidden');
-          applyFilters();
+          applyFilters(true);
         });
       }
 
       if (contractSelect) {
         contractSelect.addEventListener('change', (e) => {
           currentContract = (e.target as HTMLSelectElement).value;
-          applyFilters();
+          applyFilters(true);
         });
       }
 
       if (sectorSelect) {
         sectorSelect.addEventListener('change', (e) => {
           currentSector = (e.target as HTMLSelectElement).value;
-          applyFilters();
+          applyFilters(true);
         });
       }
 
       if (locationSelect) {
         locationSelect.addEventListener('change', (e) => {
           currentLocation = (e.target as HTMLSelectElement).value;
-          applyFilters();
+          applyFilters(true);
         });
       }
 
@@ -990,6 +1121,7 @@ const pageDescription = "Explorez les offres d'emploi, stages professionnels, fo
         currentContract = 'tous';
         currentSector = 'tous';
         currentLocation = 'tous';
+        currentPage = 1;
 
         if (searchInput) searchInput.value = '';
         if (clearSearchBtn) clearSearchBtn.classList.add('hidden');
@@ -1000,20 +1132,20 @@ const pageDescription = "Explorez les offres d'emploi, stages professionnels, fo
         filterBtns.forEach(b => {
           const f = b.getAttribute('data-filter');
           if (f === 'tous') {
-            b.className = 'filter-btn px-3 py-1.5 rounded-xl text-xs font-bold transition-all border bg-[var(--ml-color-mandingue-orange)] text-white border-[var(--ml-color-mandingue-orange)] shadow-sm';
+            b.className = 'filter-btn px-3 py-1.5 rounded-xl text-xs font-bold transition-all border shrink-0 inline-flex items-center gap-1.5 bg-[var(--ml-color-mandingue-orange)] text-white border-[var(--ml-color-mandingue-orange)] shadow-sm';
           } else {
-            b.className = 'filter-btn px-3 py-1.5 rounded-xl text-xs font-bold transition-all border bg-white text-stone-700 border-stone-200 hover:bg-stone-50';
+            b.className = 'filter-btn px-3 py-1.5 rounded-xl text-xs font-bold transition-all border shrink-0 inline-flex items-center gap-1.5 bg-white text-stone-700 border-stone-200 hover:bg-stone-50';
           }
         });
 
-        applyFilters();
+        applyFilters(true);
       }
 
       if (resetFiltersBtn) resetFiltersBtn.addEventListener('click', resetAll);
       if (noResultsReset) noResultsReset.addEventListener('click', resetAll);
 
-      // Application initiale
-      applyFilters();
+      // Application initiale (gère aussi la visibilité admin)
+      updateAdminVisibility();
     }
 
     if (document.readyState === 'loading') {

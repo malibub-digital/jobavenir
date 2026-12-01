@@ -268,10 +268,27 @@ const zones = [
         </div>
       )}
 
+      <!-- PAGINATION -->
+      <nav
+        id="ideas-pagination-controls"
+        aria-label="Pagination des idées business"
+        class="hidden mt-8 flex flex-col sm:flex-row items-center justify-between gap-4 bg-white border border-stone-200 rounded-2xl px-4 py-3 shadow-xs"
+      >
+        <p id="ideas-pagination-info" class="text-xs font-medium text-stone-600 m-0"></p>
+        <div id="ideas-pagination-buttons" class="flex flex-wrap items-center justify-center gap-1.5"></div>
+      </nav>
+
     </div>
   </main>
 
-  <Footer serviceName={siteConfig.title} serviceTagline="un dispositif de l'APEJ" slot="footer" />
+  <Footer
+    serviceName={siteConfig.title}
+    serviceTagline="un dispositif de l'APEJ"
+    institution={siteConfig.institution}
+    contact={siteConfig.contact}
+    footerLinks={siteConfig.footerLinks}
+    slot="footer"
+  />
 </BaseLayout>
 
 <script is:inline>
@@ -286,20 +303,83 @@ const zones = [
     const noResults = document.getElementById('no-results');
     const btnClearEmpty = document.getElementById('btn-clear-empty');
     const cards = document.querySelectorAll('.idea-card');
+    const paginationControls = document.getElementById('ideas-pagination-controls');
+    const paginationInfo = document.getElementById('ideas-pagination-info');
+    const paginationButtons = document.getElementById('ideas-pagination-buttons');
+    const ITEMS_PER_PAGE = 12;
+    let currentPage = 1;
 
-    function applyFilters() {
-      const textQuery = (searchInput ? searchInput.value : '').toLowerCase().trim();
-      const sectorQuery = (sectorSelect ? sectorSelect.value : 'tous').toLowerCase();
-      const levelQuery = (levelSelect ? levelSelect.value : 'tous').toLowerCase();
-      const zoneQuery = (zoneSelect ? zoneSelect.value : 'tous').toLowerCase();
+    const normalizeText = (str) =>
+      (str || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 
-      let visibleCount = 0;
+    function renderPagination(totalItems, totalPages) {
+      if (!paginationControls || !paginationInfo || !paginationButtons) return;
+      if (totalItems <= ITEMS_PER_PAGE) {
+        paginationControls.classList.add('hidden');
+        return;
+      }
+      paginationControls.classList.remove('hidden');
+      const start = (currentPage - 1) * ITEMS_PER_PAGE + 1;
+      const end = Math.min(currentPage * ITEMS_PER_PAGE, totalItems);
+      paginationInfo.textContent = `Affichage de ${start} à ${end} sur ${totalItems} idées (page ${currentPage}/${totalPages})`;
+      paginationButtons.innerHTML = '';
+
+      const addBtn = (label, page, disabled = false, active = false) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.textContent = label;
+        btn.disabled = disabled;
+        btn.className = active
+          ? 'px-3 py-1.5 rounded-lg text-xs font-bold bg-[var(--ml-color-mandingue-orange)] text-white border border-[var(--ml-color-mandingue-orange)] shadow-xs cursor-default'
+          : disabled
+          ? 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-stone-50 text-stone-300 border border-stone-200 cursor-not-allowed'
+          : 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-stone-700 border border-stone-200 hover:bg-orange-50 hover:text-orange-700 hover:border-orange-200 transition-colors cursor-pointer';
+        if (!disabled && !active) {
+          btn.addEventListener('click', () => {
+            currentPage = page;
+            applyFilters(false);
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          });
+        }
+        paginationButtons.appendChild(btn);
+      };
+
+      addBtn('← Précédent', currentPage - 1, currentPage <= 1);
+      const pages = [];
+      for (let p = 1; p <= totalPages; p++) {
+        if (p === 1 || p === totalPages || (p >= currentPage - 1 && p <= currentPage + 1)) {
+          pages.push(p);
+        } else if (pages[pages.length - 1] !== '...') {
+          pages.push('...');
+        }
+      }
+      pages.forEach(p => {
+        if (p === '...') {
+          const span = document.createElement('span');
+          span.textContent = '…';
+          span.className = 'px-1.5 text-xs text-stone-400';
+          paginationButtons.appendChild(span);
+        } else {
+          addBtn(String(p), p, false, p === currentPage);
+        }
+      });
+      addBtn('Suivant →', currentPage + 1, currentPage >= totalPages);
+    }
+
+    function applyFilters(resetPage = true) {
+      if (resetPage) currentPage = 1;
+      const textQuery = normalizeText((searchInput ? searchInput.value : '').trim());
+      const sectorQuery = normalizeText(sectorSelect ? sectorSelect.value : 'tous');
+      const levelQuery = normalizeText(levelSelect ? levelSelect.value : 'tous');
+      const zoneQuery = normalizeText(zoneSelect ? zoneSelect.value : 'tous');
+
+      const matched = [];
 
       cards.forEach(card => {
-        const text = card.getAttribute('data-text') || '';
-        const sector = card.getAttribute('data-sector') || '';
-        const level = card.getAttribute('data-level') || '';
-        const zone = card.getAttribute('data-zone') || '';
+        const text = normalizeText(card.getAttribute('data-text') || '');
+        const sector = normalizeText(card.getAttribute('data-sector') || '');
+        const level = normalizeText(card.getAttribute('data-level') || '');
+        const zone = normalizeText(card.getAttribute('data-zone') || '');
 
         const matchesText = !textQuery || text.includes(textQuery);
         const matchesSector = sectorQuery === 'tous' || sector.includes(sectorQuery);
@@ -307,12 +387,23 @@ const zones = [
         const matchesZone = zoneQuery === 'tous' || zone.includes(zoneQuery);
 
         if (matchesText && matchesSector && matchesLevel && matchesZone) {
-          card.classList.remove('hidden');
-          visibleCount++;
+          matched.push(card);
         } else {
           card.classList.add('hidden');
         }
       });
+
+      const visibleCount = matched.length;
+      const totalPages = Math.max(1, Math.ceil(visibleCount / ITEMS_PER_PAGE));
+      if (currentPage > totalPages) currentPage = totalPages;
+
+      const startIdx = (currentPage - 1) * ITEMS_PER_PAGE;
+      const endIdx = startIdx + ITEMS_PER_PAGE;
+      matched.forEach((card, idx) => {
+        card.classList.toggle('hidden', idx < startIdx || idx >= endIdx);
+      });
+
+      renderPagination(visibleCount, totalPages);
 
       if (resultsCount) {
         resultsCount.textContent = `${visibleCount} idée${visibleCount > 1 ? 's' : ''} de projet`;
@@ -336,18 +427,21 @@ const zones = [
       if (sectorSelect) sectorSelect.value = 'tous';
       if (levelSelect) levelSelect.value = 'tous';
       if (zoneSelect) zoneSelect.value = 'tous';
-      applyFilters();
+      applyFilters(true);
     }
 
-    if (searchInput) searchInput.addEventListener('input', applyFilters);
+    if (searchInput) searchInput.addEventListener('input', () => applyFilters(true));
     if (clearSearchBtn) clearSearchBtn.addEventListener('click', () => {
       if (searchInput) searchInput.value = '';
-      applyFilters();
+      applyFilters(true);
     });
-    if (sectorSelect) sectorSelect.addEventListener('change', applyFilters);
-    if (levelSelect) levelSelect.addEventListener('change', applyFilters);
-    if (zoneSelect) zoneSelect.addEventListener('change', applyFilters);
+    if (sectorSelect) sectorSelect.addEventListener('change', () => applyFilters(true));
+    if (levelSelect) levelSelect.addEventListener('change', () => applyFilters(true));
+    if (zoneSelect) zoneSelect.addEventListener('change', () => applyFilters(true));
     if (resetFiltersBtn) resetFiltersBtn.addEventListener('click', resetFilters);
     if (btnClearEmpty) btnClearEmpty.addEventListener('click', resetFilters);
+
+    // Application initiale (pagination)
+    applyFilters(true);
   });
 </script>

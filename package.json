@@ -11,7 +11,11 @@
     "scrape": "tsx scripts/scrape.ts",
     "scrape:ideas": "tsx scripts/scrape-ideas.ts",
     "sync:sources": "tsx scripts/sync-sources-and-logos.ts",
-    "backfill": "tsx scripts/backfill-categories-and-og.ts"
+    "backfill": "tsx scripts/backfill-categories-and-og.ts",
+    "clean": "tsx scripts/clean-obsolete.ts",
+    "scrape:telegram": "tsx scripts/scrape-telegram.ts",
+    "import:whatsapp": "tsx scripts/import-whatsapp-text.ts",
+    "scrape:mali": "tsx scripts/scrape-mali-curated.ts"
   },
   "dependencies": {
     "@astrojs/node": "^6.1.0",

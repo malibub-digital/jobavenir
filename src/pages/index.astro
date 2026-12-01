@@ -123,7 +123,7 @@ const defaultOgImage = `${siteUrl}/images/categories/default.webp`;
     />
   ) : (
     <>
-      {activeCampaign && (
+      {isPrelaunch && activeCampaign && (
         <div class="bg-stone-900 text-white py-2.5 px-4 border-b border-amber-500/30">
           <div class="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 text-xs">
             <div class="flex items-center gap-2 text-center sm:text-left">
