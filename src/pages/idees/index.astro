@@ -271,7 +271,14 @@ const zones = [
     </div>
   </main>
 
-  <Footer serviceName={siteConfig.title} serviceTagline="un dispositif de l'APEJ" slot="footer" />
+  <Footer
+    serviceName={siteConfig.title}
+    serviceTagline="un dispositif de l'APEJ"
+    institution={siteConfig.institution}
+    contact={siteConfig.contact}
+    footerLinks={siteConfig.footerLinks}
+    slot="footer"
+  />
 </BaseLayout>
 
 <script is:inline>

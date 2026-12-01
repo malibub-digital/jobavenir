@@ -1,6 +1,6 @@
 {
   "siteMode": "LIVE",
-  "activeCampaignSlug": "innovation-2026-c1",
+  "activeCampaignSlug": "",
   "title": "Mali Job",
   "tagline": "Emploi, stage, formation, projet : trouvez votre voie",
   "description": "Mali Job centralise l'ensemble des opportunités au Mali : offres d'emploi, stages, formations et appels à projets pour les jeunes et professionnels.",
@@ -34,7 +34,7 @@
       },
       {
         "label": "Idées business",
-        "href": "/opportunites?type=idee"
+        "href": "/idees"
       },
       {
         "label": "À propos",
@@ -56,7 +56,7 @@
         },
         {
           "label": "Idées business",
-          "href": "/opportunites?type=idee"
+          "href": "/idees"
         },
         {
           "label": "Emplois CDI / CDD",
