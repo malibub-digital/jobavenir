@@ -29,9 +29,11 @@ function isRelevantToMali(job: any): boolean {
 
 async function main() {
   const apply = process.argv.includes('--apply');
+  const hardDelete = process.argv.includes('--delete');
   const today = new Date().toISOString().slice(0, 10);
 
-  console.log(`\n🧹 Audit & Nettoyage des opportunités (${apply ? 'MODE APPLY' : 'DRY-RUN'}) — Date: ${today}\n`);
+  const modeLabel = hardDelete ? 'MODE DELETE (DÉFINITIF)' : apply ? 'MODE APPLY (DÉSACTIVATION)' : 'DRY-RUN';
+  console.log(`\n🧹 Audit & Nettoyage des opportunités (${modeLabel}) — Date: ${today}\n`);
 
   const res = await pool.query(
     `SELECT id, slug, title, company, location, opportunity_type, original_source, deadline, is_active, created_at
@@ -45,7 +47,8 @@ async function main() {
 
   for (const job of jobs) {
     const isActive = Boolean(job.is_active);
-    if (!isActive) continue;
+    // En mode --delete, on nettoie aussi les offres déjà désactivées qui sont expirées ou hors Mali
+    if (!isActive && !hardDelete) continue;
 
     // 1. Date limite dépassée
     if (job.deadline && /^\d{4}-\d{2}-\d{2}/.test(String(job.deadline))) {
@@ -87,7 +90,16 @@ async function main() {
     console.log(`  ... et ${toDeactivate.length - 25} autres.`);
   }
 
-  if (apply && toDeactivate.length > 0) {
+  if (hardDelete && toDeactivate.length > 0) {
+    for (const item of toDeactivate) {
+      if (isSqlite) {
+        await pool.query(`DELETE FROM jobs WHERE id = ?`, [item.id]);
+      } else {
+        await pool.query(`DELETE FROM jobs WHERE id = $1`, [item.id]);
+      }
+    }
+    console.log(`\n🗑️  ${toDeactivate.length} opportunités supprimées définitivement.`);
+  } else if (apply && toDeactivate.length > 0) {
     for (const item of toDeactivate) {
       if (isSqlite) {
         await pool.query(`UPDATE jobs SET is_active = 0 WHERE id = ?`, [item.id]);
@@ -96,8 +108,8 @@ async function main() {
       }
     }
     console.log(`\n✅ ${toDeactivate.length} opportunités désactivées avec succès.`);
-  } else if (!apply) {
-    console.log(`\nℹ️  Mode dry-run : aucune modification effectuée. Relance avec --apply pour appliquer.`);
+  } else if (!apply && !hardDelete) {
+    console.log(`\nℹ️  Mode dry-run : aucune modification effectuée. Relance avec --apply ou --delete.`);
   }
 
   await pool.end();
