@@ -12,7 +12,9 @@
     "scrape:ideas": "tsx scripts/scrape-ideas.ts",
     "sync:sources": "tsx scripts/sync-sources-and-logos.ts",
     "backfill": "tsx scripts/backfill-categories-and-og.ts",
-    "clean": "tsx scripts/clean-obsolete.ts"
+    "clean": "tsx scripts/clean-obsolete.ts",
+    "scrape:telegram": "tsx scripts/scrape-telegram.ts",
+    "import:whatsapp": "tsx scripts/import-whatsapp-text.ts"
   },
   "dependencies": {
     "@astrojs/node": "^6.1.0",
