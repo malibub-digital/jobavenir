@@ -6,22 +6,41 @@ interface CuratedSource {
   id: string;
   name: string;
   url: string;
-  type: 'wp-json' | 'html';
+  type: 'wp-json' | 'rss' | 'html';
   linkPattern?: RegExp;
 }
 
 const CURATED_MALI_SOURCES: CuratedSource[] = [
   {
-    id: 'malipages',
-    name: 'Malipages',
-    url: 'https://malipages.com/wp-json/wp/v2/posts?per_page=15',
+    id: 'maliavis',
+    name: 'Maliavis',
+    url: 'https://maliavis.com/wp-json/wp/v2/posts?per_page=30',
     type: 'wp-json',
   },
   {
-    id: 'maliavis',
-    name: 'Maliavis',
-    url: 'https://maliavis.com/wp-json/wp/v2/posts?per_page=15',
+    id: 'yabara',
+    name: "Y'a bara",
+    url: 'https://yabara.org/wp-json/wp/v2/posts?per_page=20',
     type: 'wp-json',
+  },
+  {
+    id: 'malitravail',
+    name: 'Mali Travail',
+    url: 'https://malitravail.net/feed/',
+    type: 'rss',
+  },
+  {
+    id: 'malipages',
+    name: 'Malipages',
+    url: 'https://malipages.com/wp-json/wp/v2/posts?per_page=20',
+    type: 'wp-json',
+  },
+  {
+    id: 'emploietmoi',
+    name: 'Emploi Et Moi',
+    url: 'https://www.emploietmoi.com/offers',
+    type: 'html',
+    linkPattern: /emploietmoi\.com\/offers\/[^"'\s#?]+/i,
   },
   {
     id: 'fongim',
@@ -29,41 +48,6 @@ const CURATED_MALI_SOURCES: CuratedSource[] = [
     url: 'https://www.fongim.org/offres-emploi',
     type: 'html',
     linkPattern: /\/offre[s]?-emploi\/[^"'\s#?]+|\/emploi\/[^"'\s#?]+/i,
-  },
-  {
-    id: 'malibaara',
-    name: 'Malibaara',
-    url: 'https://www.malibaara.com',
-    type: 'html',
-    linkPattern: /\/(emploi|offre|stage|formation|annonce)[^"'\s#?]{6,}/i,
-  },
-  {
-    id: 'malitravail',
-    name: 'Mali Travail',
-    url: 'https://malitravail.net',
-    type: 'html',
-    linkPattern: /malitravail\.net\/[a-z0-9-]{12,}\/?$/i,
-  },
-  {
-    id: 'yabara',
-    name: "Y'a bara",
-    url: 'https://yabara.org',
-    type: 'html',
-    linkPattern: /yabara\.org\/(offre|emploi|job|annonce)[^"'\s#?]{4,}/i,
-  },
-  {
-    id: 'emploietmoi',
-    name: 'Emploi Et Moi',
-    url: 'https://www.emploietmoi.com',
-    type: 'html',
-    linkPattern: /emploietmoi\.com\/(offre|emploi|job)[^"'\s#?]{4,}/i,
-  },
-  {
-    id: 'baaraanpe',
-    name: 'Baara ANPE Mali',
-    url: 'https://baaraanpe.ml',
-    type: 'html',
-    linkPattern: /baaraanpe\.ml\/(offre|emploi|job|annonce)[^"'\s#?]{4,}/i,
   },
   {
     id: 'apej',
@@ -142,6 +126,24 @@ async function fetchItemsFromSource(source: CuratedSource, limit: number): Promi
     if (!res.ok) {
       console.warn(`   ⚠️ HTTP ${res.status} sur ${source.url}`);
       return [];
+    }
+
+    if (source.type === 'rss') {
+      const xml = await res.text();
+      const itemRegex = /<item>([\s\S]*?)<\/item>/gi;
+      let m: RegExpExecArray | null;
+      while ((m = itemRegex.exec(xml)) !== null && items.length < limit) {
+        const block = m[1];
+        const title = stripHtml((block.match(/<title>(?:<!\[CDATA\[)?([\s\S]*?)(?:\]\]>)?<\/title>/i)?.[1] || ''));
+        const link = (block.match(/<link>([\s\S]*?)<\/link>/i)?.[1] || '').trim();
+        const content = stripHtml(
+          block.match(/<content:encoded>(?:<!\[CDATA\[)?([\s\S]*?)(?:\]\]>)?<\/content:encoded>/i)?.[1] ||
+          block.match(/<description>(?:<!\[CDATA\[)?([\s\S]*?)(?:\]\]>)?<\/description>/i)?.[1] || ''
+        );
+        if (!link || content.length < 80) continue;
+        items.push({ url: link, title, text: `${title}\n\n${content.slice(0, 4500)}` });
+      }
+      return items;
     }
 
     if (source.type === 'wp-json') {
