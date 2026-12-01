@@ -18,7 +18,27 @@ if (isPrelaunch && !isAdmin) {
   return Astro.redirect('/');
 }
 
-const allJobs = await getUnifiedJobs({ includeInactive: true });
+const rawJobs = await getUnifiedJobs({ includeInactive: true });
+
+// Priorisation : Emplois & Stages d'abord, puis Projets & Formations, puis Annonces, puis Idées business en dernier
+const getTypePriority = (job: any): number => {
+  const t = (job.data?.opportunityType || '').toUpperCase();
+  if (job.isIdea || t === 'IDEA') return 4;
+  if (t === 'JOB' || t === 'STAGE' || t === 'INTERNSHIP') return 1;
+  if (t === 'PROJECT_CALL' || t === 'TRAINING') return 2;
+  return 3;
+};
+
+const allJobs = [...rawJobs].sort((a, b) => {
+  const pDiff = getTypePriority(a) - getTypePriority(b);
+  if (pDiff !== 0) return pDiff;
+  if (Boolean(b.data?.featured) !== Boolean(a.data?.featured)) {
+    return b.data?.featured ? 1 : -1;
+  }
+  const dateA = String(a.data?.publishedDate || '');
+  const dateB = String(b.data?.publishedDate || '');
+  return dateB.localeCompare(dateA);
+});
 
 // Résolution asynchrone préalable des logos pour chaque opportunité
 const jobsWithLogos = await Promise.all(
