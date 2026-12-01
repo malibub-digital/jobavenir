@@ -81,7 +81,14 @@ const availableSectors = [
   'Artisanat & Métiers'
 ];
 
-const sortedJobs = jobsWithLogos.sort((a, b) => new Date(b.data.publishedDate).getTime() - new Date(a.data.publishedDate).getTime());
+const sortedJobs = [...jobsWithLogos].sort((a, b) => {
+  const pDiff = getTypePriority(a) - getTypePriority(b);
+  if (pDiff !== 0) return pDiff;
+  if (Boolean(b.data?.featured) !== Boolean(a.data?.featured)) {
+    return b.data?.featured ? 1 : -1;
+  }
+  return new Date(b.data.publishedDate).getTime() - new Date(a.data.publishedDate).getTime();
+});
 const initialActiveJobsCount = sortedJobs.filter(j => j.data.isActive !== false).length;
 const siteUrl = Astro.site?.origin || siteConfig.siteUrl || "https://job.malihub.digital";
 const canonicalUrl = new URL(Astro.url.pathname, siteUrl).toString();
