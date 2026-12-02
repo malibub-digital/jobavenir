@@ -86,7 +86,7 @@ const footerLogos = [
 
 const siteUrl = Astro.site?.origin || siteConfig.siteUrl || "https://job.malihub.digital";
 const canonicalUrl = new URL(Astro.url.pathname, siteUrl).toString();
-const defaultOgImage = `${siteUrl}/images/categories/default.webp`;
+const defaultOgImage = `${siteUrl}/api/og/default.jpg`;
 ---
 
 <BaseLayout

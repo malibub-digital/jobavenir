@@ -92,7 +92,7 @@ const sortedJobs = [...jobsWithLogos].sort((a, b) => {
 const initialActiveJobsCount = sortedJobs.filter(j => j.data.isActive !== false).length;
 const siteUrl = Astro.site?.origin || siteConfig.siteUrl || "https://job.malihub.digital";
 const canonicalUrl = new URL(Astro.url.pathname, siteUrl).toString();
-const defaultOgImage = `${siteUrl}/images/categories/default.webp`;
+const defaultOgImage = `${siteUrl}/api/og/default.jpg`;
 const pageTitle = `Offres & Opportunités au Mali — ${siteConfig.title}`;
 const pageDescription = "Explorez les offres d'emploi, stages professionnels, formations certifiantes et appels à projets au Mali.";
 ---

@@ -124,7 +124,7 @@ if (!fs.existsSync(localOgFile)) {
 }
 
 const siteUrl = Astro.site?.origin || siteConfig.siteUrl || "https://job.malihub.digital";
-const ogImageUrl = ogImagePath.startsWith('http') ? ogImagePath : `${siteUrl}${ogImagePath}`;
+const ogImageUrl = `${siteUrl}/api/og/${job.slug}.jpg`;
 const canonicalUrl = new URL(Astro.url.pathname, siteUrl).toString();
 
 // 1. Titre percutant avec catégorie explicite en texte (sans émojis pour éviter les doublons avec le favicon)

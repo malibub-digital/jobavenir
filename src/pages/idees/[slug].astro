@@ -28,7 +28,7 @@ if (!fs.existsSync(localOgFile)) {
 }
 
 const siteUrl = Astro.site?.origin || siteConfig.siteUrl || "https://job.malihub.digital";
-const ogImageUrl = ogImagePath.startsWith('http') ? ogImagePath : `${siteUrl}${ogImagePath}`;
+const ogImageUrl = `${siteUrl}/api/og/${idea.slug}.jpg`;
 const canonicalUrl = new URL(Astro.url.pathname, siteUrl).toString();
 
 const levelColor = 
