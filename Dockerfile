@@ -30,6 +30,6 @@ ENV PORT=3000
 # Expose port
 EXPOSE 3000
 
-# Start Astro Node server with automated schema check
-CMD ["sh", "-c", "npx tsx scripts/init-prod-db.ts && node dist/server/entry.mjs"]
+# Start Astro Node server with automated schema check and cron worker (2x/day Mali jobs, 1x/day ideas)
+CMD ["sh", "-c", "npx tsx scripts/init-prod-db.ts && (npx tsx scripts/cron-worker.ts &) && node dist/server/entry.mjs"]
 

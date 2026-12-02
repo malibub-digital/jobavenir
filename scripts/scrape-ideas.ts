@@ -449,7 +449,8 @@ export async function runIdeaScraper(closePool = false) {
     console.log(`[Ideas Scraper] 🔄 Lot de ${targetSources.length} sources sélectionnées par rotation (les moins récemment scrapées).`);
   }
 
-  const MAX_IDEAS_PER_RUN = 3;
+  const limitArg = process.argv.find(a => a.startsWith('--limit='));
+  const MAX_IDEAS_PER_RUN = limitArg ? Math.max(1, parseInt(limitArg.split('=')[1], 10) || 2) : 2;
   const MIN_PERTINENCE_SCORE = 7;
 
   interface CandidateIdea {
