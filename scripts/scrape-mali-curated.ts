@@ -36,6 +36,18 @@ const CURATED_MALI_SOURCES: CuratedSource[] = [
     type: 'wp-json',
   },
   {
+    id: 'mali24',
+    name: 'Mali24 Info',
+    url: 'https://mali24.info/wp-json/wp/v2/posts?per_page=15',
+    type: 'wp-json',
+  },
+  {
+    id: 'voxafrica',
+    name: 'VoxafricaTV',
+    url: 'https://www.youtube.com/feeds/videos.xml?channel_id=UCqEk9JhLAynCslam_YcN9vw',
+    type: 'rss',
+  },
+  {
     id: 'emploietmoi',
     name: 'Emploi Et Moi',
     url: 'https://www.emploietmoi.com/offers',
@@ -130,18 +142,24 @@ async function fetchItemsFromSource(source: CuratedSource, limit: number): Promi
 
     if (source.type === 'rss') {
       const xml = await res.text();
-      const itemRegex = /<item>([\s\S]*?)<\/item>/gi;
+      // Support RSS (<item>) et Atom/YouTube (<entry>)
+      const itemRegex = /<(?:item|entry)>([\s\S]*?)<\/(?:item|entry)>/gi;
       let m: RegExpExecArray | null;
       while ((m = itemRegex.exec(xml)) !== null && items.length < limit) {
         const block = m[1];
-        const title = stripHtml((block.match(/<title>(?:<!\[CDATA\[)?([\s\S]*?)(?:\]\]>)?<\/title>/i)?.[1] || ''));
-        const link = (block.match(/<link>([\s\S]*?)<\/link>/i)?.[1] || '').trim();
+        const title = stripHtml((block.match(/<title[^>]*>(?:<!\[CDATA\[)?([\s\S]*?)(?:\]\]>)?<\/title>/i)?.[1] || ''));
+        const link = (
+          block.match(/<link[^>]+href=["']([^"']+)["']/i)?.[1] ||
+          block.match(/<link>([\s\S]*?)<\/link>/i)?.[1] || ''
+        ).trim();
         const content = stripHtml(
           block.match(/<content:encoded>(?:<!\[CDATA\[)?([\s\S]*?)(?:\]\]>)?<\/content:encoded>/i)?.[1] ||
+          block.match(/<media:description>([\s\S]*?)<\/media:description>/i)?.[1] ||
           block.match(/<description>(?:<!\[CDATA\[)?([\s\S]*?)(?:\]\]>)?<\/description>/i)?.[1] || ''
         );
-        if (!link || content.length < 80) continue;
-        items.push({ url: link, title, text: `${title}\n\n${content.slice(0, 4500)}` });
+        const fullText = content.length >= 40 ? `${title}\n\n${content}` : title;
+        if (!link || fullText.length < 25) continue;
+        items.push({ url: link, title, text: fullText.slice(0, 4500) });
       }
       return items;
     }
