@@ -79,7 +79,7 @@ const pageDescription = article.excerpt || article.title;
 const isJpg = ogImageUrl.toLowerCase().endsWith('.jpg') || ogImageUrl.toLowerCase().endsWith('.jpeg');
 const isPng = ogImageUrl.toLowerCase().endsWith('.png');
 const ogImageType = isJpg ? 'image/jpeg' : isPng ? 'image/png' : 'image/webp';
-const whatsappShareUrl = `https://wa.me/?text=${encodeURIComponent(`${article.title} — Découvrez ce projet sur Mali Job : ${canonicalUrl}?utm_source=whatsapp&utm_medium=share-button&utm_campaign=partage-laureat`)}`;
+const whatsappShareUrl = `https://api.whatsapp.com/send?text=${encodeURIComponent(`📌 ${article.title}\n\n👉 ${canonicalUrl}`)}`;
 const facebookShareUrl = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(`${canonicalUrl}?utm_source=facebook&utm_medium=share-button&utm_campaign=partage-laureat`)}`;
 const linkedinShareUrl = `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(`${canonicalUrl}?utm_source=linkedin&utm_medium=share-button&utm_campaign=partage-laureat`)}`;
 ---
