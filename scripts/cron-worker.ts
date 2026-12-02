@@ -24,10 +24,10 @@ cron.schedule('0 7,17 * * *', () => {
   );
 }, { timezone: 'Africa/Bamako' });
 
-// 1x par jour (12h00 GMT) : génération d'idées business calibrée (max 2/jour)
-cron.schedule('0 12 * * *', () => {
+// 1x par jour (12h30 heure de Paris / 11h30 Bamako) : génération d'idées business calibrée (max 2/jour)
+cron.schedule('30 12 * * *', () => {
   runTask(
     'Génération Idées Business (1x/jour, max 2)',
     'npx tsx scripts/scrape-ideas.ts --limit=2'
   );
-}, { timezone: 'Africa/Bamako' });
+}, { timezone: 'Europe/Paris' });
