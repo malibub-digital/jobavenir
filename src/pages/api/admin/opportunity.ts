@@ -661,3 +661,46 @@ export const POST: APIRoute = async ({ request }) => {
     });
   }
 };
+
+export const DELETE: APIRoute = async ({ request }) => {
+  if (!(await isAuthenticated(request))) {
+    return new Response(JSON.stringify({ error: 'Accès non autorisé' }), {
+      status: 401,
+      headers: { 'Content-Type': 'application/json' }
+    });
+  }
+
+  try {
+    const url = new URL(request.url);
+    const type = (url.searchParams.get('type') || 'job').toLowerCase();
+    const slug = url.searchParams.get('slug');
+    const inactiveOnly = url.searchParams.get('inactiveOnly') === 'true';
+    const table = type === 'idea' ? 'ideas' : 'jobs';
+
+    if (inactiveOnly) {
+      const res = await queryDb(`DELETE FROM ${table} WHERE is_active = false`);
+      return new Response(JSON.stringify({ success: true, deleted: res.rowCount || 0, table }), {
+        status: 200,
+        headers: { 'Content-Type': 'application/json' }
+      });
+    }
+
+    if (!slug) {
+      return new Response(JSON.stringify({ error: 'Paramètre slug ou inactiveOnly=true requis' }), {
+        status: 400,
+        headers: { 'Content-Type': 'application/json' }
+      });
+    }
+
+    const res = await queryDb(`DELETE FROM ${table} WHERE slug = $1`, [slug]);
+    return new Response(JSON.stringify({ success: true, deleted: res.rowCount || 0, slug, table }), {
+      status: 200,
+      headers: { 'Content-Type': 'application/json' }
+    });
+  } catch (err: any) {
+    return new Response(JSON.stringify({ error: err.message || 'Erreur serveur' }), {
+      status: 500,
+      headers: { 'Content-Type': 'application/json' }
+    });
+  }
+};
