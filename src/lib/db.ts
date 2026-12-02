@@ -884,6 +884,50 @@ export async function getIdeaBySlug(slug: string, options?: { includeInactive?: 
 }
 
 /**
+ * Résout un code court (ex: "d16815") ou un slug complet vers le slug canonique d'une opportunité active.
+ */
+export async function getJobSlugByShortCode(code: string): Promise<string | null> {
+  const clean = (code || '').trim();
+  if (!clean) return null;
+  try {
+    const res = await queryDb(`
+      SELECT slug
+      FROM jobs
+      WHERE is_active = true
+        AND (slug = $1 OR slug LIKE $2)
+      ORDER BY CASE WHEN slug = $1 THEN 0 ELSE 1 END, published_date DESC
+      LIMIT 1
+    `, [clean, `%-${clean}`]);
+    return res.rows[0]?.slug || null;
+  } catch (err) {
+    console.warn('[DB] Erreur getJobSlugByShortCode:', err);
+    return null;
+  }
+}
+
+/**
+ * Résout un code court, un id ou un slug complet vers le slug canonique d'une idée active.
+ */
+export async function getIdeaSlugByShortCode(code: string): Promise<string | null> {
+  const clean = (code || '').trim();
+  if (!clean) return null;
+  try {
+    const res = await queryDb(`
+      SELECT slug
+      FROM ideas
+      WHERE is_active = true
+        AND (slug = $1 OR slug LIKE $2)
+      ORDER BY CASE WHEN slug = $1 THEN 0 ELSE 1 END, created_at DESC
+      LIMIT 1
+    `, [clean, `%-${clean}`]);
+    return res.rows[0]?.slug || null;
+  } catch (err) {
+    console.warn('[DB] Erreur getIdeaSlugByShortCode:', err);
+    return null;
+  }
+}
+
+/**
  * Insère ou met à jour une idée en base (déduplication par content_hash)
  */
 export async function insertIdea(idea: DbIdea): Promise<boolean> {
