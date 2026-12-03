@@ -170,6 +170,7 @@ export const GET: APIRoute = async ({ request }) => {
       excerpt: row.excerpt || row.concept || '',
       description: row.description || row.besoin_identifie || '',
       heroImage: metadata.heroImage || null,
+      whatsappNumber: metadata.whatsappNumber || null,
       requirements: typeof row.requirements === 'string'
         ? JSON.parse(row.requirements || '[]')
         : (row.requirements || (typeof row.competences_cles === 'string' ? JSON.parse(row.competences_cles || '[]') : (row.competences_cles || []))),
@@ -283,6 +284,7 @@ export const POST: APIRoute = async ({ request }) => {
 
         const metaObj: Record<string, any> = { ...(body.metadata || {}) };
         if (heroImage) metaObj.heroImage = heroImage;
+      if (body.whatsappNumber) metaObj.whatsappNumber = String(body.whatsappNumber).trim();
 
         const ok = await insertIdea({
           slug: finalSlug,
@@ -352,6 +354,7 @@ export const POST: APIRoute = async ({ request }) => {
         ogImageUrl
       };
       if (heroImage) metaObj.heroImage = heroImage;
+      if (body.whatsappNumber) metaObj.whatsappNumber = String(body.whatsappNumber).trim();
 
       const generatedSocial = generateSocialTexts({
         title: cleanTitle,
@@ -472,6 +475,16 @@ export const POST: APIRoute = async ({ request }) => {
         currentMetadata.heroImage = heroImage;
       } else {
         delete currentMetadata.heroImage;
+      }
+    }
+
+    // Numéro WhatsApp explicite pour candidature directe
+    if (body.whatsappNumber !== undefined) {
+      const cleanedWa = String(body.whatsappNumber || '').trim();
+      if (cleanedWa) {
+        currentMetadata.whatsappNumber = cleanedWa;
+      } else {
+        delete currentMetadata.whatsappNumber;
       }
     }
 

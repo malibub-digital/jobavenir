@@ -118,6 +118,27 @@ const badgeCategoryLabel = isAnnouncement
 const rawMetadata = job.data.metadata || {};
 let ogImagePath = rawMetadata.ogImageUrl || `/images/og/${job.slug}.webp`;
 
+// Numéro WhatsApp explicite dans metadata (prioritaire), avec fallback sur howToApply
+const explicitWhatsapp =
+  typeof rawMetadata.whatsappNumber === "string"
+    ? rawMetadata.whatsappNumber.trim()
+    : "";
+const howToApplyText = job.data.howToApply || "";
+const whatsappPhoneMatch =
+  !explicitWhatsapp && /whatsapp/i.test(howToApplyText)
+    ? howToApplyText.match(/(\+?\d[\d\s.-]{7,18}\d)/)
+    : null;
+const whatsappDisplayNumber =
+  explicitWhatsapp || (whatsappPhoneMatch ? whatsappPhoneMatch[1].trim() : null);
+const whatsappDigits = whatsappDisplayNumber
+  ? whatsappDisplayNumber.replace(/[^\d]/g, "")
+  : null;
+const whatsappApplyUrl = whatsappDigits
+  ? `https://wa.me/${whatsappDigits}?text=${encodeURIComponent(
+      `Bonjour, je souhaite postuler à l'offre "${job.data.title}" vue sur Mali Job.`
+    )}`
+  : null;
+
 // Vérification de l'existence du fichier physique; repli sur la bannière de catégorie si absent
 const localOgFile = path.resolve(process.cwd(), "public", ogImagePath.replace(/^\//, ""));
 if (!fs.existsSync(localOgFile)) {
@@ -413,27 +434,53 @@ const ogImageType = isImageWebp ? 'image/webp' : (isImagePng ? 'image/png' : 'im
             <p class="text-xs text-stone-600 leading-relaxed mb-6">
               {
                 job.data.howToApply ||
-                  `Cliquez ci-dessous pour ouvrir directement les détails officiels sur le portail de ${job.data.company}.`
+                  (job.data.originalUrl
+                    ? `Cliquez ci-dessous pour ouvrir directement les détails officiels sur le portail de ${job.data.company}.`
+                    : `Consultez les instructions ci-dessus pour postuler auprès de ${job.data.company}.`)
               }
             </p>
 
             <!-- ACTION BOUTONS -->
             <div class="flex flex-col sm:flex-row gap-3">
-              <a
-                href={job.data.originalUrl || "#"}
-                target="_blank"
-                rel="noopener noreferrer"
-                data-umami-event="click-apply-opportunity"
-                data-umami-event-opportunity-id={job.id}
-                data-umami-event-opportunity-type={job.data.opportunityType || "EMPLOI"}
-                data-umami-event-company={job.data.company}
-                class="flex-1 py-4 px-6 bg-gradient-to-r from-orange-500 to-amber-600 hover:from-orange-600 hover:to-amber-700 text-white text-sm font-black rounded-xl transition-all shadow-md hover:shadow-lg no-underline text-center inline-flex items-center justify-center gap-2 group"
-              >
-                <span>{ctaLabel}</span>
-                <span class="group-hover:translate-x-1 transition-transform"
-                  >↗</span
-                >
-              </a>
+              {
+                whatsappApplyUrl && (
+                  <a
+                    href={whatsappApplyUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    data-umami-event="click-apply-whatsapp"
+                    data-umami-event-opportunity-id={job.id}
+                    data-umami-event-opportunity-type={job.data.opportunityType || "EMPLOI"}
+                    data-umami-event-company={job.data.company}
+                    class="flex-1 py-4 px-6 bg-gradient-to-r from-emerald-600 to-green-600 hover:from-emerald-700 hover:to-green-700 text-white text-sm font-black rounded-xl transition-all shadow-md hover:shadow-lg no-underline text-center inline-flex items-center justify-center gap-2 group"
+                  >
+                    <span>Postuler sur WhatsApp</span>
+                    <span class="group-hover:translate-x-1 transition-transform"
+                      >↗</span
+                    >
+                  </a>
+                )
+              }
+
+              {
+                job.data.originalUrl && (
+                  <a
+                    href={job.data.originalUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    data-umami-event="click-apply-opportunity"
+                    data-umami-event-opportunity-id={job.id}
+                    data-umami-event-opportunity-type={job.data.opportunityType || "EMPLOI"}
+                    data-umami-event-company={job.data.company}
+                    class="flex-1 py-4 px-6 bg-gradient-to-r from-orange-500 to-amber-600 hover:from-orange-600 hover:to-amber-700 text-white text-sm font-black rounded-xl transition-all shadow-md hover:shadow-lg no-underline text-center inline-flex items-center justify-center gap-2 group"
+                  >
+                    <span>{ctaLabel}</span>
+                    <span class="group-hover:translate-x-1 transition-transform"
+                      >↗</span
+                    >
+                  </a>
+                )
+              }
 
               <!-- PARTAGER SUR WHATSAPP -->
               <a
@@ -447,11 +494,37 @@ const ogImageType = isImageWebp ? 'image/webp' : (isImagePng ? 'image/png' : 'im
                 data-umami-event="share-opportunity-whatsapp"
                 data-umami-event-opportunity-id={job.id}
                 data-umami-event-opportunity-type={job.data.opportunityType || "EMPLOI"}
-                class="py-3.5 px-5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-xl transition-colors inline-flex items-center justify-center gap-2 shadow-sm cursor-pointer no-underline"
+                class="py-3.5 px-5 bg-stone-100 hover:bg-stone-200 text-stone-800 border border-stone-300 text-xs font-bold rounded-xl transition-colors inline-flex items-center justify-center gap-2 shadow-sm cursor-pointer no-underline"
               >
                 <span>{shareLabel}</span>
               </a>
             </div>
+
+            {
+              whatsappDisplayNumber && (
+                <div class="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-lg bg-emerald-50/70 border border-emerald-200/80 px-3.5 py-2.5 text-xs text-emerald-950">
+                  <div class="flex items-center gap-2">
+                    <span class="font-semibold text-emerald-800">
+                      Numéro WhatsApp :
+                    </span>
+                    <code
+                      class="font-mono font-bold text-sm text-emerald-950 select-all"
+                      data-whatsapp-number={whatsappDisplayNumber}
+                    >
+                      {whatsappDisplayNumber}
+                    </code>
+                  </div>
+                  <button
+                    type="button"
+                    data-copy-whatsapp={whatsappDisplayNumber}
+                    onclick="navigator.clipboard.writeText(this.dataset.copyWhatsapp).then(() => { const prev = this.textContent; this.textContent = 'Copié ✓'; setTimeout(() => { this.textContent = prev; }, 2000); })"
+                    class="px-2.5 py-1 rounded-md bg-white hover:bg-emerald-100 border border-emerald-300 text-emerald-800 font-bold text-[11px] transition-colors cursor-pointer"
+                  >
+                    Copier le numéro
+                  </button>
+                </div>
+              )
+            }
           </div>
         </div>
 
