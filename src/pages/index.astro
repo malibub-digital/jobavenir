@@ -87,6 +87,13 @@ const footerLogos = [
 const siteUrl = Astro.site?.origin || siteConfig.siteUrl || "https://job.malihub.digital";
 const canonicalUrl = new URL(Astro.url.pathname, siteUrl).toString();
 const defaultOgImage = `${siteUrl}/api/og/default.jpg`;
+
+const whatsappChannelUrl =
+  (siteConfig as any).whatsapp?.channelUrl ||
+  "https://whatsapp.com/channel/0029Vb9nLxQ6WaKo6MJFk70t";
+const whatsappCommunityUrl =
+  (siteConfig as any).whatsapp?.communityUrl ||
+  "https://chat.whatsapp.com/Dn2oHI0UpSR0Fj1WxsfxL2";
 ---
 
 <BaseLayout
@@ -313,6 +320,108 @@ const defaultOgImage = `${siteUrl}/api/og/default.jpg`;
           >
             <i class="ml-icon-seedling-line ml-icon--xs text-emerald-600"></i>
             <span>Agriculture</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MISE EN AVANT WHATSAPP : CHAÎNE OFFICIELLE & COMMUNAUTÉ -->
+  <section
+    aria-labelledby="whatsapp-community-heading"
+    class="py-8 sm:py-10 bg-gradient-to-r from-emerald-50/90 via-white to-teal-50/70 border-b border-emerald-200/80 relative"
+  >
+    <div class="ml-container max-w-6xl mx-auto px-4">
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+        <!-- En-tête de la section -->
+        <div class="lg:max-w-sm shrink-0">
+          <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-900 text-[11px] font-extrabold mb-2 border border-emerald-200/90">
+            <i class="ml-icon-whatsapp-line ml-icon--xs text-emerald-700" aria-hidden="true"></i>
+            <span>Restez connecté en temps réel</span>
+          </div>
+          <h2
+            id="whatsapp-community-heading"
+            class="text-xl sm:text-2xl font-black text-stone-900 font-title m-0 leading-tight"
+          >
+            Ne manquez aucune opportunité sur WhatsApp
+          </h2>
+          <p class="text-xs sm:text-sm text-stone-600 mt-1.5 mb-0 leading-relaxed">
+            Suivez nos alertes quotidiennes ou rejoignez les échanges de la communauté Mali Job.
+          </p>
+        </div>
+
+        <!-- 2 cartes d'action : Chaîne & Communauté -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 flex-1">
+          <!-- Chaîne WhatsApp -->
+          <a
+            href={whatsappChannelUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            data-umami-event="home-whatsapp-channel"
+            class="group p-4 sm:p-5 rounded-2xl bg-white hover:bg-emerald-50/40 border-2 border-emerald-200/90 hover:border-emerald-500 shadow-sm hover:shadow-md transition-all duration-200 no-underline flex flex-col justify-between gap-4 hover:-translate-y-0.5"
+          >
+            <div class="flex items-start gap-3.5">
+              <div class="w-11 h-11 rounded-xl bg-emerald-600 text-white flex items-center justify-center shrink-0 shadow-sm shadow-emerald-600/20 group-hover:scale-105 transition-transform">
+                <i class="ml-icon-whatsapp-line text-xl" aria-hidden="true"></i>
+              </div>
+              <div class="min-w-0">
+                <div class="flex flex-wrap items-center gap-1.5 mb-1">
+                  <h3 class="text-base font-extrabold text-stone-900 group-hover:text-emerald-800 transition-colors font-title m-0">
+                    Chaîne WhatsApp
+                  </h3>
+                  <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold uppercase bg-emerald-100 text-emerald-900 border border-emerald-200">
+                    Alertes directes
+                  </span>
+                </div>
+                <p class="text-xs text-stone-600 m-0 leading-relaxed">
+                  Recevez chaque jour les nouvelles offres d'emploi, stages, formations et appels à projets vérifiés.
+                </p>
+              </div>
+            </div>
+            <div class="flex items-center justify-between pt-3 border-t border-emerald-100">
+              <span class="inline-flex items-center gap-1.5 text-xs font-extrabold text-emerald-700 group-hover:text-emerald-900">
+                <span>Suivre la chaîne</span>
+              </span>
+              <span class="inline-flex items-center justify-center w-7 h-7 rounded-full bg-emerald-600 group-hover:bg-emerald-700 text-white text-xs font-bold transition-colors">
+                &rarr;
+              </span>
+            </div>
+          </a>
+
+          <!-- Communauté WhatsApp -->
+          <a
+            href={whatsappCommunityUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            data-umami-event="home-whatsapp-community"
+            class="group p-4 sm:p-5 rounded-2xl bg-white hover:bg-teal-50/40 border-2 border-teal-200/90 hover:border-teal-500 shadow-sm hover:shadow-md transition-all duration-200 no-underline flex flex-col justify-between gap-4 hover:-translate-y-0.5"
+          >
+            <div class="flex items-start gap-3.5">
+              <div class="w-11 h-11 rounded-xl bg-teal-600 text-white flex items-center justify-center shrink-0 shadow-sm shadow-teal-600/20 group-hover:scale-105 transition-transform">
+                <i class="ml-icon-group-line text-xl" aria-hidden="true"></i>
+              </div>
+              <div class="min-w-0">
+                <div class="flex flex-wrap items-center gap-1.5 mb-1">
+                  <h3 class="text-base font-extrabold text-stone-900 group-hover:text-teal-800 transition-colors font-title m-0">
+                    Communauté WhatsApp
+                  </h3>
+                  <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold uppercase bg-teal-100 text-teal-900 border border-teal-200">
+                    Entraide & Réseau
+                  </span>
+                </div>
+                <p class="text-xs text-stone-600 m-0 leading-relaxed">
+                  Échangez avec d'autres candidats, posez vos questions et partagez conseils et bons plans au Mali.
+                </p>
+              </div>
+            </div>
+            <div class="flex items-center justify-between pt-3 border-t border-teal-100">
+              <span class="inline-flex items-center gap-1.5 text-xs font-extrabold text-teal-700 group-hover:text-teal-900">
+                <span>Rejoindre la communauté</span>
+              </span>
+              <span class="inline-flex items-center justify-center w-7 h-7 rounded-full bg-teal-600 group-hover:bg-teal-700 text-white text-xs font-bold transition-colors">
+                &rarr;
+              </span>
+            </div>
           </a>
         </div>
       </div>
