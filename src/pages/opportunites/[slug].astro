@@ -139,6 +139,31 @@ const whatsappApplyUrl = whatsappDigits
     )}`
   : null;
 
+function escapeHtml(str: string): string {
+  return str
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+function linkifyText(text: string, section: string): string {
+  const escaped = escapeHtml(text);
+  const urlRegex = /(https?:\/\/[^\s<>"']+)/g;
+  return escaped.replace(urlRegex, (rawUrl) => {
+    const cleanUrl = rawUrl.replace(/[.,;:!?)]+$/, "");
+    const trailing = rawUrl.slice(cleanUrl.length);
+    return `<a href="${cleanUrl}" target="_blank" rel="noopener noreferrer" data-umami-event="click-inline-link" data-umami-event-opportunity-id="${escapeHtml(job.id)}" data-umami-event-section="${escapeHtml(section)}" data-umami-event-url="${cleanUrl}" class="text-orange-600 hover:text-orange-700 underline font-semibold break-all">${cleanUrl} ↗</a>${trailing}`;
+  });
+}
+
+const howToApplyDisplay =
+  job.data.howToApply ||
+  (job.data.originalUrl
+    ? `Cliquez ci-dessous pour ouvrir directement les détails officiels sur le portail de ${job.data.company}.`
+    : `Consultez les instructions ci-dessus pour postuler auprès de ${job.data.company}.`);
+
 // Vérification de l'existence du fichier physique; repli sur la bannière de catégorie si absent
 const localOgFile = path.resolve(process.cwd(), "public", ogImagePath.replace(/^\//, ""));
 if (!fs.existsSync(localOgFile)) {
@@ -320,7 +345,7 @@ const ogImageType = isImageWebp ? 'image/webp' : (isImagePng ? 'image/png' : 'im
               class="font-bold text-amber-900 block mb-1 uppercase tracking-wider text-[10px]"
               >Aperçu de l'opportunité</strong
             >
-            {job.data.excerpt}
+            <span set:html={linkifyText(job.data.excerpt || "", "excerpt")} />
           </div>
 
           <!-- MÉTADONNÉES ET CONDITIONS -->
@@ -431,14 +456,10 @@ const ogImageType = isImageWebp ? 'image/webp' : (isImagePng ? 'image/png' : 'im
             >
               {howToApplyTitle}
             </h2>
-            <p class="text-xs text-stone-600 leading-relaxed mb-6">
-              {
-                job.data.howToApply ||
-                  (job.data.originalUrl
-                    ? `Cliquez ci-dessous pour ouvrir directement les détails officiels sur le portail de ${job.data.company}.`
-                    : `Consultez les instructions ci-dessus pour postuler auprès de ${job.data.company}.`)
-              }
-            </p>
+            <p
+              class="text-xs text-stone-600 leading-relaxed mb-6"
+              set:html={linkifyText(howToApplyDisplay, "how-to-apply")}
+            />
 
             <!-- ACTION BOUTONS -->
             <div class="flex flex-col sm:flex-row gap-3">
@@ -517,6 +538,10 @@ const ogImageType = isImageWebp ? 'image/webp' : (isImagePng ? 'image/png' : 'im
                   <button
                     type="button"
                     data-copy-whatsapp={whatsappDisplayNumber}
+                    data-umami-event="copy-whatsapp-number"
+                    data-umami-event-opportunity-id={job.id}
+                    data-umami-event-opportunity-type={job.data.opportunityType || "EMPLOI"}
+                    data-umami-event-company={job.data.company}
                     onclick="navigator.clipboard.writeText(this.dataset.copyWhatsapp).then(() => { const prev = this.textContent; this.textContent = 'Copié ✓'; setTimeout(() => { this.textContent = prev; }, 2000); })"
                     class="px-2.5 py-1 rounded-md bg-white hover:bg-emerald-100 border border-emerald-300 text-emerald-800 font-bold text-[11px] transition-colors cursor-pointer"
                   >
