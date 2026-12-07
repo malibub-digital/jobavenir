@@ -68,6 +68,13 @@ const CURATED_MALI_SOURCES: CuratedSource[] = [
     type: 'html',
     linkPattern: /apej\.ml\/(offre|emploi|stage|formation|appel|actualite)[^"'\s#?]{4,}/i,
   },
+  {
+    id: 'humanitairehub',
+    name: 'Humanitaire Hub Mali',
+    url: 'https://humanitairehub.com/pays/mali/',
+    type: 'html',
+    linkPattern: /humanitairehub\.com\/emploi\/[^"'\s#?]+/i,
+  },
 ];
 
 const EXCLUDED_COUNTRIES = [
@@ -124,7 +131,11 @@ async function fetchWithTimeout(url: string, timeoutMs = 12000): Promise<Respons
   try {
     return await fetch(url, {
       signal: controller.signal,
-      headers: { 'User-Agent': 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36' }
+      headers: {
+        'User-Agent': 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
+        'Accept': 'application/json, application/rss+xml, application/xml, text/html;q=0.9, */*;q=0.8',
+        'Accept-Language': 'fr-FR,fr;q=0.9,en;q=0.8'
+      }
     });
   } finally {
     clearTimeout(id);
