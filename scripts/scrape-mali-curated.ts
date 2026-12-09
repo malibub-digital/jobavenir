@@ -1,6 +1,7 @@
 import crypto from 'crypto';
 import { pool, isSqlite } from '../src/lib/db';
 import { extractJobWithAI } from '../src/lib/ai-extractor';
+import { isLocationValidForMali } from '../src/lib/geo-filter';
 
 interface CuratedSource {
   id: string;
@@ -77,13 +78,6 @@ const CURATED_MALI_SOURCES: CuratedSource[] = [
   },
 ];
 
-const EXCLUDED_COUNTRIES = [
-  'rd congo', 'rdc', 'congo', 'senegal', 'sénégal', 'niger', 'tchad', 'guinee', 'guinée',
-  'burkina', 'cote d\'ivoire', 'côte d\'ivoire', 'cameroun', 'benin', 'bénin', 'togo',
-  'madagascar', 'sierra leone', 'france', 'royaume-uni', 'autriche', 'finlande',
-  'pays-bas', 'australie', 'japon', 'etats-unis', 'états-unis', 'canada', 'allemagne', 'suisse', 'belgique'
-];
-
 function normalize(str: string | null | undefined): string {
   return (str || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
 }
@@ -114,15 +108,6 @@ function slugify(text: string): string {
     .slice(0, 60);
   const hash = crypto.createHash('md5').update(text + Date.now()).digest('hex').slice(0, 6);
   return `${base}-${hash}`;
-}
-
-function isLocationValidForMali(location: string | null | undefined): boolean {
-  const loc = normalize(location);
-  if (!loc) return true;
-  if (loc.includes('mali') || loc.includes('bamako') || loc.includes('segou') || loc.includes('sikasso') || loc.includes('kayes') || loc.includes('mopti') || loc.includes('koulikoro') || loc.includes('gao') || loc.includes('tombouctou') || loc.includes('koutiala') || loc.includes('distanciel') || loc.includes('en ligne')) {
-    return true;
-  }
-  return !EXCLUDED_COUNTRIES.some(c => loc.includes(normalize(c)));
 }
 
 async function fetchWithTimeout(url: string, timeoutMs = 12000): Promise<Response> {
