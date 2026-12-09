@@ -34,6 +34,7 @@ Tu dois OBLIGATOIREMENT retourner {"ignore": true} dans les cas suivants :
 - Faits divers, affaires judiciaires ou audiences correctionnelles.
 - Visites protocolaires de courtoisie ou cérémonies sans retombée concrète pour le public.
 - Bilans rétrospectifs ou comptes-rendus d'activités passées sans suite actionnable.
+- Offres d'emploi, stages ou missions basés hors du Mali (ex: Haïti, Comores, Europe, Amérique, Asie, Afrique centrale/australe/du Nord, etc.), SAUF si le poste est clairement basé au Mali, en télétravail accessible depuis le Mali, ou concerne une bourse/programme explicitement ouvert aux citoyens maliens.
 
 CRITÈRE D'ACCEPTATION POUR "ANNOUNCEMENT" :
 Retenir UNIQUEMENT si l'annonce offre une opportunité concrète (aide, guichet ouvert, formation, forum utile).
