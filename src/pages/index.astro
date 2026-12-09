@@ -82,6 +82,7 @@ const footerLogos = [
   { src: "/images/logo-apej.png", alt: "APEJ Mali - Agence Pour la Promotion de l'Emploi des Jeunes" },
   { src: "/images/logo-eoj.svg", alt: "EOJ Mali - Espace d'Orientation Jeunesse" },
   { src: "/images/logo-particip.png", alt: "PartiCIP - Partenaire d'accompagnement & insertion" },
+  { src: "/images/logo-swisscontact.svg", alt: "Swisscontact" },
 ];
 
 const siteUrl = Astro.site?.origin || siteConfig.siteUrl || "https://job.malihub.digital";
@@ -1024,7 +1025,7 @@ const whatsappCommunityUrl =
         </p>
       </div>
 
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-6 items-stretch">
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 items-stretch">
         <!-- APEJ : Institution Mandataire / Commanditaire -->
         <div class="bg-gradient-to-b from-amber-50/40 to-stone-50/60 rounded-2xl p-6 border-2 border-amber-300/80 shadow-sm flex flex-col justify-between text-center relative overflow-hidden group hover:border-amber-400 transition-all">
           <div class="absolute top-3 right-3">
@@ -1095,6 +1096,29 @@ const whatsappCommunityUrl =
             </p>
             <p class="text-xs text-stone-600 leading-relaxed">
               Dispositif d'accompagnement et d'appui participatif pour stimuler l'entreprenariat, l'autonomie et l'employabilité locale des jeunes maliens.
+            </p>
+          </div>
+        </div>
+
+        <!-- Swisscontact : Appui technique & mise en œuvre -->
+        <div class="bg-stone-50/70 rounded-2xl p-6 border border-stone-200 shadow-sm flex flex-col justify-between text-center group hover:border-emerald-300 transition-all">
+          <div class="h-24 flex items-center justify-center my-2">
+            <img
+              src="/images/logo-swisscontact.svg"
+              alt="Swisscontact - Fondation suisse de coopération technique"
+              class="max-h-12 w-auto object-contain group-hover:scale-105 transition-transform"
+              loading="lazy"
+            />
+          </div>
+          <div>
+            <h3 class="text-base font-bold text-stone-900 font-title mb-1">
+              Swisscontact
+            </h3>
+            <p class="text-xs font-semibold text-emerald-800 mb-2">
+              Appui Technique & Mise en œuvre
+            </p>
+            <p class="text-xs text-stone-600 leading-relaxed">
+              Fondation suisse de coopération technique mettant en œuvre le programme PartiCIP (DDC) en soutien à l'insertion professionnelle au Mali.
             </p>
           </div>
         </div>
